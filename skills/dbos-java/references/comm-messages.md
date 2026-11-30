@@ -69,5 +69,10 @@ dbos.sendBulk(List.of(
 
 - `DBOSClient.send` and `DBOSClient.sendBulk` do the same from outside the application
 - If the workflow is cancelled while waiting in `recv`, `DBOSWorkflowCancelledException` is thrown
+- For long waits (1.4+, with `withSuspendMode(true)` and `dev.dbos:transact-enterprise`), `recv(topic, timeout, true)`
+  suspends the workflow instead of holding a thread: it returns a waiting message at once, and otherwise the
+  workflow's status becomes `SUSPENDED` until a send on its topic (from any process or `DBOSClient`) or the timeout
+  wakes it, after which it resumes from its last completed step. See [pattern-sleep.md](pattern-sleep.md) for the
+  rules that apply to every suspend
 
 Reference: [Workflow Messaging](https://docs.dbos.dev/java/tutorials/workflow-communication#workflow-messaging-and-notifications)

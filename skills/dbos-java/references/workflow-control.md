@@ -28,12 +28,13 @@ try {
 import dev.dbos.transact.workflow.ForkOptions;
 import dev.dbos.transact.workflow.RewindOptions;
 
-// Resume a cancelled or stuck workflow from its last completed step. It is re-enqueued
-// on the DBOS internal queue (no flow control), so it starts as soon as it is dequeued
+// Resume a cancelled or stuck workflow from its last completed step. Since 1.4 it goes back
+// on its own queue and partition (the internal queue, no flow control, if it had no queue)
 WorkflowHandle<String, Exception> handle = dbos.resumeWorkflow(workflowId);
 
-// Resume onto a specific queue instead
+// Resume onto a specific queue instead, or (1.4+) into a partition of its own queue
 dbos.resumeWorkflow(workflowId, "recovery-queue");
+dbos.resumeWorkflow(workflowId, null, "customer-42");
 
 // Fork: create a NEW workflow that replays checkpoints before startStep,
 // then re-executes from startStep onward with fixed code
@@ -42,7 +43,8 @@ var forked = dbos.forkWorkflow(workflowId, 2,
         .withApplicationVersion("2.0.0")   // run on the new code version
         .withForkedWorkflowId("retry-123"));
 
-// Cancel: sets status to CANCELLED and preempts at the next step boundary
+// Cancel: sets status to CANCELLED and preempts at the next step boundary;
+// since 1.4 the workflow keeps its queue, partition key and priority
 dbos.cancelWorkflow(workflowId);
 dbos.cancelWorkflow(workflowId, true);       // also cancel descendants
 dbos.cancelWorkflows(List.of("wf-1", "wf-2"));
@@ -85,7 +87,13 @@ affected.
 
 Other control operations:
 
-- `dbos.resumeWorkflows(List<String>)` / `dbos.resumeWorkflows(List<String>, String queueName)` — bulk resume
+- `dbos.resumeWorkflows(List<String>)`, `(List<String>, String queueName)` and (1.4+)
+  `(List<String>, String queueName, String queuePartitionKey)` — bulk resume
+- Since 1.4, resume and rewind default to the workflow's own queue and partition key (the internal queue if it had
+  none), and fork runs on the original's queue, partition key and priority unless `ForkOptions` names others; in 1.3
+  all three used the internal queue. Through `DBOS` they check only what you name: a named queue must exist, and a
+  partition key needs a partitioned queue. Naming a partitioned queue without a key, for a workflow that has none,
+  strands it
 - Resume works on an `ENQUEUED` workflow too, which moves a workflow stranded on a deleted or newly partitioned
   queue; a resumed workflow keeps its application version. Workflows that ended `SUCCESS` or `ERROR` are not resumed
 - `dbos.setWorkflowDelay(workflowId, Duration)` or `setWorkflowDelay(workflowId, Instant)` — hold an enqueued or

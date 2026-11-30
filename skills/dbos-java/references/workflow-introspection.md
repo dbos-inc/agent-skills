@@ -54,8 +54,11 @@ Useful `ListWorkflowsInput` filters (all optional, each returns a new instance):
 
 - `withWorkflowIds(...)`, `withWorkflowIdPrefix(...)`, `withWorkflowName(...)`, `withClassName(...)`,
   `withInstanceName(...)`
-- `withStatus(WorkflowState...)` — `PENDING`, `ENQUEUED`, `DELAYED`, `SUCCESS`, `ERROR`, `CANCELLED`,
-  `MAX_RECOVERY_ATTEMPTS_EXCEEDED`
+- `withStatus(WorkflowState...)` — `PENDING`, `ENQUEUED`, `DELAYED`, `SUSPENDED` (1.4+), `SUCCESS`, `ERROR`,
+  `CANCELLED`, `MAX_RECOVERY_ATTEMPTS_EXCEEDED`, or `UNKNOWN` (1.4+), which matches every status this version doesn't
+  know, such as one a newer DBOS wrote. A workflow read with such a status reports `UNKNOWN`, with the stored string
+  in `WorkflowStatus.statusValue()`; `UNKNOWN` is neither `isActive()` nor `isTerminal()`, so a `switch` over
+  `WorkflowState` needs a `default` branch
 - `withStartTime` / `withEndTime` (creation time), `withCompletedAfter` / `withCompletedBefore`,
   `withDequeuedAfter` / `withDequeuedBefore`
 - `withQueueName(...)`, `withQueuesOnly(true)` (workflows on a queue; unless you also filter by status, only

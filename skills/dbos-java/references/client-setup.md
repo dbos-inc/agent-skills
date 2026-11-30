@@ -59,6 +59,7 @@ try (var client = new DBOSClient(
   // Bulk variants
   client.cancelWorkflows(List.of("wf-1", "wf-2"));
   client.resumeWorkflows(List.of("wf-1", "wf-2"), "priority-queue");
+  client.resumeWorkflow(workflowId, null, "customer-42"); // 1.4+: into a partition of its own queue
   client.deleteWorkflows(List.of("wf-1"));
 
   // Communicate with running workflows

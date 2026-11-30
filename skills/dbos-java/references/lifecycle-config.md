@@ -104,6 +104,17 @@ Use `DBOSConfig.defaults(appName)` plus `with` methods to configure explicitly:
   also verifies Conductor's TLS certificate against the JVM's trust store: for a self-hosted Conductor behind a
   self-signed or private-CA certificate, pass a trust store with `-Djavax.net.ssl.trustStore=...` (and
   `-Djavax.net.ssl.trustStorePassword=...`), or the application keeps retrying and never connects
+- `withTransactEnterpriseKey(String)` (1.4+): a DBOS Transact Enterprise key, for using enterprise features such as
+  suspend mode in development without Conductor. In production connect to Conductor instead: the Conductor key
+  serves as the enterprise key. Before loading an enterprise feature, `launch()` checks with Conductor that the
+  organization is entitled to it and throws `IllegalStateException` if not (DBOS-hosted Conductor being unreachable
+  only logs a warning; a self-hosted one being unreachable fails the launch). Since 1.4, surrounding whitespace is
+  stripped from both keys and the domain, and an empty value means unset
+- `withSuspendMode(boolean)` (1.4+): let workflows suspend while waiting in `dbos.sleep(duration, true)` or
+  `dbos.recv(topic, timeout, true)` ([pattern-sleep.md](pattern-sleep.md), [comm-messages.md](comm-messages.md)).
+  Requires `dev.dbos:transact-enterprise` and the `suspendWorkflows` entitlement (default `false`). Turn it on only
+  once every process reading the system database knows the `SUSPENDED` status (Java 1.4, Python 3.5, TypeScript 5.5
+  or later): Java 1.3 fails to read a suspended workflow, and a Java 1.3 send doesn't wake one
 - `withConductorExecutorMetadata(Map<String, Object>)`: JSON-serializable metadata identifying this executor in the
   Conductor dashboard (region, instance type, ...)
 - `withConductorMetadataOnlyMode(boolean)` (1.3+): send Conductor only workflow metadata, never inputs, outputs,

@@ -79,8 +79,9 @@ both are set. Registering or updating a queue fails if:
 - With many partition keys, prefer `partitionConcurrency` 1 and no queue-wide concurrency, rate limit or partition
   rate limit (worker limits are fine); since 1.2 that shape dequeues fastest
 - Partitioning an existing queue strands whatever is already enqueued on it: those rows have no partition key, and
-  a partitioned queue dequeues only from the keys present. Drain it first; to rescue stranded workflows, move them
-  to a queue that is not partitioned with `dbos.resumeWorkflow(workflowId, queueName)`
+  a partitioned queue dequeues only from the keys present. Drain it first; to rescue stranded workflows, give them a
+  key on the same queue with `dbos.resumeWorkflow(workflowId, null, partitionKey)` (1.4+), or move them to a queue
+  that is not partitioned with `dbos.resumeWorkflow(workflowId, queueName)`
 
 ### The deprecated partitionQueue flag
 

@@ -35,9 +35,9 @@ public class OrderService {
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation("dev.dbos:transact-spring-boot-starter:1.3.0")
-    // Only if the app connects to DBOS Conductor (dbos.conductor.key), 1.3+; same version as the starter
-    // implementation("dev.dbos:transact-enterprise:1.3.0")
+    implementation("dev.dbos:transact-spring-boot-starter:1.4.0")
+    // Only if the app connects to DBOS Conductor (dbos.conductor.key) or suspends workflows; same version as the starter
+    // implementation("dev.dbos:transact-enterprise:1.4.0")
 }
 ```
 
@@ -96,7 +96,7 @@ Auto-configured beans (all `@ConditionalOnMissingBean`, so any of them can be re
 Key configuration properties: `dbos.application.name`, `dbos.application.version`, `dbos.datasource.url`,
 `dbos.datasource.username`, `dbos.datasource.password`, `dbos.datasource.schema`, `dbos.datasource.migrate`,
 `dbos.datasource.use-listen-notify`, `dbos.conductor.key`, `dbos.conductor.domain`,
-`dbos.conductor.metadata-only-mode` (1.3+), `dbos.executor-id`, `dbos.enable-patching`, `dbos.listen-queues`,
+`dbos.conductor.metadata-only-mode` (1.3+), `dbos.transact-enterprise-key` (1.4+), `dbos.executor-id`, `dbos.enable-patching`, `dbos.listen-queues`,
 `dbos.scheduler-polling-interval` (at least 1ms since 1.3). Setting `dbos.conductor.key` requires
 `dev.dbos:transact-enterprise` at the same version as the starter (1.3+); launch fails without it.
 
@@ -109,7 +109,7 @@ public DBOSConfigCustomizer myCustomizer() {
 }
 ```
 
-Settings with no `dbos.*` property yet — notably `withNotificationCoalesceInterval`,
+Settings with no `dbos.*` property yet — notably `withSuspendMode` (1.4+), `withNotificationCoalesceInterval`,
 `withDatabasePollingConcurrency` and `withSystemDatabaseIdleTransactionTimeout` (see
 [lifecycle-config.md](lifecycle-config.md)) — are set the same way, through a customizer.
 
