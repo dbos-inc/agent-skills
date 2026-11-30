@@ -56,9 +56,9 @@ Useful `ListWorkflowsInput` filters (all optional, each returns a new instance):
   `withInstanceName(...)`
 - `withStatus(WorkflowState...)` — `PENDING`, `ENQUEUED`, `DELAYED`, `SUSPENDED` (1.4+), `SUCCESS`, `ERROR`,
   `CANCELLED`, `MAX_RECOVERY_ATTEMPTS_EXCEEDED`, or `UNKNOWN` (1.4+), which matches every status this version doesn't
-  know, such as one a newer DBOS wrote. A workflow read with such a status reports `UNKNOWN`, with the stored string
-  in `WorkflowStatus.statusValue()`; `UNKNOWN` is neither `isActive()` nor `isTerminal()`, so a `switch` over
-  `WorkflowState` needs a `default` branch
+  know, such as one a newer DBOS wrote. A workflow read with such a status reports `UNKNOWN`, and its stored status
+  is left as it is; `UNKNOWN` is neither `isActive()` nor `isTerminal()`, so a `switch` over `WorkflowState` needs a
+  `default` branch
 - `withStartTime` / `withEndTime` (creation time), `withCompletedAfter` / `withCompletedBefore`,
   `withDequeuedAfter` / `withDequeuedBefore`
 - `withQueueName(...)`, `withQueuesOnly(true)` (workflows on a queue; unless you also filter by status, only
@@ -103,7 +103,7 @@ Status values:
 - `SUCCESS` / `ERROR`: terminal
 - `CANCELLED`: cancelled via `cancelWorkflow` (or timed out)
 - `MAX_RECOVERY_ATTEMPTS_EXCEEDED`: exceeded retry attempts on recovery
-- `UNKNOWN` (1.4+): a stored status this version doesn't know; the string is in `statusValue()`
+- `UNKNOWN` (1.4+): a stored status this version doesn't know, such as one a newer DBOS wrote
 
 `cancelWorkflow(id)` and `cancelWorkflows(ids)` cancel only the named workflows; pass `cancelChildren = true`
 (`cancelWorkflow(id, true)`) to also recursively cancel all descendants.
