@@ -36,14 +36,17 @@ Behavior:
 - Inside a workflow, the sleep is durable and each `sleep` call is a checkpoint
 - 1.4+: the wake-up time is set on the database's clock, so a workflow recovered on a host whose clock differs
   still wakes on time; `recv` and `getEvent` timeouts in a workflow work the same way
-- Called from a step or from outside a workflow, `dbos.sleep` behaves like an ordinary `Thread.sleep`
+- Called from a step or from outside a workflow, `dbos.sleep` behaves like an ordinary `Thread.sleep`, except that
+  `sleep(duration, true)` throws `IllegalStateException` there
 - A sleeping workflow holds its thread and its queue slot for the whole wait, unless it suspends (below)
 - A cancelled or timed-out workflow is preempted at the next step boundary rather than mid-sleep
 
 **Long waits: suspend instead of holding a thread (1.4+, `dev.dbos:transact-enterprise`):**
 
 ```java
-// DBOSConfig.defaults("my-app")...withSuspendMode(true)
+// DBOSConfig.defaults("my-app")
+//     .withConductorKey(System.getenv("DBOS_CONDUCTOR_KEY")) // a DBOS key is required
+//     .withSuspendMode(true)
 @Workflow
 public void reminderWorkflow(String userId) {
   dbos.sleep(Duration.ofDays(30), true); // the workflow leaves memory until the sleep ends
@@ -57,7 +60,14 @@ public void reminderWorkflow(String userId) {
   `IllegalStateException`
 - Suspending throws `DBOSWorkflowSuspendedException`, an `Error`: a `catch (Throwable t)` or `catch (Error e)` in a
   workflow must rethrow it
+- Suspend mode needs a DBOS key: the Conductor key, or `withTransactEnterpriseKey` in development; without one,
+  `launch()` throws `IllegalStateException`
+- Only a process with suspend mode on wakes suspended workflows, and only its own application's, in a pass once a
+  second; a send just marks a workflow due. Keep suspend mode on in at least one process of the application while
+  any workflow is suspended, and to turn it off, first stop passing `true`, then let `SUSPENDED` workflows drain
+  (or resume or cancel them)
 - A suspended workflow doesn't count against its queue's concurrency, and waits for capacity when it wakes
+- Workflow timeouts and cancellation still apply while a workflow is suspended
 - A send never wakes a suspended sleep
 
 Choosing between mechanisms:

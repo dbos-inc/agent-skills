@@ -112,7 +112,10 @@ Use `DBOSConfig.defaults(appName)` plus `with` methods to configure explicitly:
   stripped from both keys and the domain, and an empty value means unset
 - `withSuspendMode(boolean)` (1.4+): let workflows suspend while waiting in `dbos.sleep(duration, true)` or
   `dbos.recv(topic, timeout, true)` ([pattern-sleep.md](pattern-sleep.md), [comm-messages.md](comm-messages.md)).
-  Requires `dev.dbos:transact-enterprise` and the `suspendWorkflows` entitlement (default `false`). Turn it on only
+  Requires `dev.dbos:transact-enterprise` and the `suspendWorkflows` entitlement, checked with the Conductor key or
+  the enterprise key; with neither, `launch()` throws `IllegalStateException` (default `false`). Only processes with
+  suspend mode on wake suspended workflows, so keep it on in at least one process of the application while any
+  workflow is suspended. Turn it on only
   once every process reading the system database knows the `SUSPENDED` status (Java 1.4, Python 3.5, TypeScript 5.5
   or later): Java 1.3 fails to read a suspended workflow, and a Java 1.3 send doesn't wake one
 - `withConductorExecutorMetadata(Map<String, Object>)`: JSON-serializable metadata identifying this executor in the

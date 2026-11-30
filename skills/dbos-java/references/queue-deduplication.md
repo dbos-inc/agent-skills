@@ -36,7 +36,7 @@ try {
   var handle = dbos.startWorkflow(() -> proxy.syncUser(userId), options);
   return handle.workflowId();
 } catch (DBOSQueueDuplicatedException e) {
-  // A sync for this user is already ENQUEUED, DELAYED, or PENDING
+  // A sync for this user is already active: ENQUEUED, DELAYED, PENDING or SUSPENDED
   return null;
 }
 ```

@@ -62,7 +62,7 @@ Useful `ListWorkflowsInput` filters (all optional, each returns a new instance):
 - `withStartTime` / `withEndTime` (creation time), `withCompletedAfter` / `withCompletedBefore`,
   `withDequeuedAfter` / `withDequeuedBefore`
 - `withQueueName(...)`, `withQueuesOnly(true)` (workflows on a queue; unless you also filter by status, only
-  `ENQUEUED`/`PENDING`/`DELAYED` ones — Java has no separate `listQueuedWorkflows`), `withExecutorIds(...)`,
+  active ones: `ENQUEUED`/`PENDING`/`DELAYED`/`SUSPENDED` — Java has no separate `listQueuedWorkflows`), `withExecutorIds(...)`,
   `withApplicationVersion(...)`, `withAuthenticatedUser(...)`
 - `withApplicationName(...)` — owning applications on a shared system database; unset lists this application's
   workflows plus unclaimed ones, an empty list lists every application's workflows
@@ -99,9 +99,11 @@ Status values:
 - `ENQUEUED`: durably recorded on a queue, awaiting dequeue
 - `DELAYED`: enqueued with a delay; transitions to `ENQUEUED` when the delay expires
 - `PENDING`: actively executing (or about to)
+- `SUSPENDED` (1.4+): waiting in a suspended `sleep` or `recv`, out of memory; counts as active
 - `SUCCESS` / `ERROR`: terminal
 - `CANCELLED`: cancelled via `cancelWorkflow` (or timed out)
 - `MAX_RECOVERY_ATTEMPTS_EXCEEDED`: exceeded retry attempts on recovery
+- `UNKNOWN` (1.4+): a stored status this version doesn't know; the string is in `statusValue()`
 
 `cancelWorkflow(id)` and `cancelWorkflows(ids)` cancel only the named workflows; pass `cancelChildren = true`
 (`cancelWorkflow(id, true)`) to also recursively cancel all descendants.

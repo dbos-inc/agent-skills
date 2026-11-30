@@ -92,7 +92,8 @@ Other control operations:
 - Since 1.4, resume and rewind default to the workflow's own queue and partition key (the internal queue if it had
   none), and fork runs on the original's queue, partition key and priority unless `ForkOptions` names others; in 1.3
   all three used the internal queue. Through `DBOS` they check only what you name: a named queue must exist, and a
-  partition key needs a partitioned queue. Naming a partitioned queue without a key, for a workflow that has none,
+  partition key given with a named queue needs that queue to be partitioned (a key alone goes to the workflow's own
+  queue unchecked; `DBOSClient` checks nothing). Naming a partitioned queue without a key, for a workflow that has none,
   strands it
 - Resume works on an `ENQUEUED` workflow too, which moves a workflow stranded on a deleted or newly partitioned
   queue; a resumed workflow keeps its application version. Workflows that ended `SUCCESS` or `ERROR` are not resumed

@@ -55,10 +55,11 @@ dependencies {
 DBOS requires a PostgreSQL-compatible database. Connection settings are typically supplied through
 `DBOS_SYSTEM_JDBC_URL`, `PGUSER`, and `PGPASSWORD`.
 
-Connecting to DBOS Conductor (`withConductorKey`, or `dbos.conductor.key` in Spring Boot), and suspending
-workflows (`withSuspendMode`, 1.4+), require `dev.dbos:transact-enterprise` at exactly the same version as
-`dev.dbos:transact` (1.3+); otherwise `launch()` throws `IllegalStateException`. Add it only when the application uses
-one of them:
+Connecting to DBOS Conductor (`withConductorKey`, or `dbos.conductor.key` in Spring Boot; 1.3+), and suspending
+workflows (`withSuspendMode`; 1.4+), require `dev.dbos:transact-enterprise` at exactly the same version as
+`dev.dbos:transact`; otherwise `launch()` throws `IllegalStateException`. Suspending also needs a DBOS key: the
+Conductor key, or `withTransactEnterpriseKey` in development. Add the artifact only when the application uses one of
+them:
 
 ```kotlin
 implementation("dev.dbos:transact-enterprise:1.4.0")
