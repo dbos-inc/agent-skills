@@ -2,14 +2,14 @@
 title: Use Durable Sleep Inside Workflows
 impact: MEDIUM
 impactDescription: Wake-up times survive restarts, enabling waits of days or weeks
-tags: pattern, sleep, durable, timing, delay
+tags: pattern, sleep, durable, timing, delay, suspend
 ---
 
 ## Use Durable Sleep Inside Workflows
 
 `dbos.sleep(Duration)` records the intended wake-up time in the database. If the process restarts during the sleep,
 the workflow still wakes at the original time instead of sleeping the full duration again. `Thread.sleep` has no
-such guarantee and blocks a thread for the whole wait.
+such guarantee. Both hold a thread for the whole wait unless the sleep suspends (1.4+, below).
 
 **Incorrect (Thread.sleep in a workflow):**
 
@@ -61,11 +61,16 @@ public void reminderWorkflow(String userId) {
 - Suspending throws `DBOSWorkflowSuspendedException`, an `Error`: a `catch (Throwable t)` or `catch (Error e)` in a
   workflow must rethrow it
 - Suspend mode needs a DBOS key: the Conductor key, or `withTransactEnterpriseKey` in development; without one,
-  `launch()` throws `IllegalStateException`
-- Only a process with suspend mode on wakes suspended workflows, and only its own application's, in a pass once a
-  second; a send just marks a workflow due. Keep suspend mode on in at least one process of the application while
-  any workflow is suspended, and to turn it off, first stop passing `true`, then let `SUSPENDED` workflows drain
-  (or resume or cancel them)
+  `launch()` throws `IllegalStateException` (except on DBOS Cloud, or with a self-hosted Conductor that grants it)
+- Turn suspend mode on in every process that may run a suspending workflow: one without it throws
+  `IllegalStateException` when it runs, recovers or resumes a workflow that reaches a suspending `sleep` or `recv`,
+  even one whose wait was already recorded
+- Processes with suspend mode on wake their own application's suspended workflows, in a pass once a second; a send
+  from any process or `DBOSClient` just marks a workflow due
+- To stop suspending: deploy code that no longer passes `true` with suspend mode still on. That is a new computed
+  application version, and suspended workflows run only on their own version's executors, so keep those running
+  with suspend mode on until nothing is `SUSPENDED` (or cancel what is), or pin `withAppVersion`; only then turn
+  suspend mode off
 - A suspended workflow doesn't count against its queue's concurrency, and waits for capacity when it wakes
 - Workflow timeouts and cancellation still apply while a workflow is suspended
 - A send never wakes a suspended sleep

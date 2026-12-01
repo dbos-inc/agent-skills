@@ -110,7 +110,8 @@ Notes:
   `withIsFork(true)` ([workflow-introspection.md](workflow-introspection.md))
 - Rewind vs. fork: rewind keeps the workflow ID (so senders, event readers and idempotency keys keep working) and
   modifies the original; fork creates a new ID. Rewind only a workflow in a terminal state (`SUCCESS`, `ERROR`,
-  `CANCELLED`, `MAX_RECOVERY_ATTEMPTS_EXCEEDED`); an active one throws `IllegalStateException`, so cancel it first.
+  `CANCELLED`, `MAX_RECOVERY_ATTEMPTS_EXCEEDED`); any other (active, or 1.4's `UNKNOWN`) throws
+  `IllegalStateException`, so cancel an active one first.
   From `startStep` on, rewind discards recorded steps and the output, rolls events back to their value before
   `startStep`, deletes messages the discarded steps consumed (and unconsumed ones), and reopens closed streams.
   `DBOS.rewindWorkflow` also deletes step-factory checkpoints past the cut, so those transactions run again.

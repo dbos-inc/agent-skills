@@ -89,7 +89,7 @@ Use `DBOSConfig.defaults(appName)` plus `with` methods to configure explicitly:
 - `withDatabaseSchema(String)`: schema for DBOS system tables (default `dbos`)
 - `withAppVersion(String)`: code version for this application — set `"0.1.0"` in new applications
 - `withMigrate(boolean)`: apply system database migrations on launch (default `true`). With `false`, launch only
-  checks that the schema has every migration this release defines (125 for 1.3; a schema migrated further by a newer
+  checks that the schema has every migration this release defines (130 for 1.4; a schema migrated further by a newer
   release is accepted) and throws `IllegalStateException` if it is missing or too old; migrate out-of-band with
   `dbosctl sysdb migrate` (`--app-role` grants the application's role access, `--print-migrations all|N` and
   `--print-user-role` print the SQL instead of running it, `--no-listen-notify` omits the notification triggers).
@@ -106,16 +106,18 @@ Use `DBOSConfig.defaults(appName)` plus `with` methods to configure explicitly:
   `-Djavax.net.ssl.trustStorePassword=...`), or the application keeps retrying and never connects
 - `withTransactEnterpriseKey(String)` (1.4+): a DBOS Transact Enterprise key, for using enterprise features such as
   suspend mode in development without Conductor. In production connect to Conductor instead: the Conductor key
-  serves as the enterprise key. Before loading an enterprise feature, `launch()` checks with Conductor that the
-  organization is entitled to it and throws `IllegalStateException` if not (DBOS-hosted Conductor being unreachable
+  serves as the enterprise key. With suspend mode on, `launch()` checks with Conductor that the organization is
+  entitled to it and throws `IllegalStateException` if not (DBOS-hosted Conductor being unreachable
   only logs a warning; a self-hosted one being unreachable fails the launch). Since 1.4, surrounding whitespace is
   stripped from both keys and the domain, and an empty value means unset
 - `withSuspendMode(boolean)` (1.4+): let workflows suspend while waiting in `dbos.sleep(duration, true)` or
   `dbos.recv(topic, timeout, true)` ([pattern-sleep.md](pattern-sleep.md), [comm-messages.md](comm-messages.md)).
   Requires `dev.dbos:transact-enterprise` and the `suspendWorkflows` entitlement, checked with the Conductor key or
-  the enterprise key; with neither, `launch()` throws `IllegalStateException` (default `false`). Only processes with
-  suspend mode on wake suspended workflows, so keep it on in at least one process of the application while any
-  workflow is suspended. Turn it on only
+  the enterprise key; with neither, `launch()` throws `IllegalStateException`, except on DBOS Cloud or with a
+  self-hosted Conductor (`withConductorDomain`) that grants it without one (default `false`). Turn it on in every
+  process that may run a suspending workflow: one without it throws `IllegalStateException` when it runs, recovers or
+  resumes a workflow that reaches a suspending `sleep` or `recv`. Processes with it on also wake their application's
+  suspended workflows. Turn it on only
   once every process reading the system database knows the `SUSPENDED` status (Java 1.4, Python 3.5, TypeScript 5.5
   or later): Java 1.3 fails to read a suspended workflow, and a Java 1.3 send doesn't wake one
 - `withConductorExecutorMetadata(Map<String, Object>)`: JSON-serializable metadata identifying this executor in the
@@ -195,6 +197,22 @@ Upgrading to 1.3: it migrates the system database to version 125. With `withMigr
 users add `dev.dbos:transact-enterprise` (above). A schedule without `cronTimezone` now fires in UTC rather than the
 JVM's zone; set `withCronTimezone` to keep a local zone. Transactional step factories must be created before
 `launch()` (1.3 throws `IllegalStateException` otherwise).
+
+Upgrading to 1.4: it migrates the system database to version 130. With `withMigrate(false)`, run
+`dbosctl sysdb migrate` (dbosctl v0.14.0+) first; a 1.4 `DBOSClient` throws `IllegalStateException` below 130. Upgrade
+`dev.dbos:transact-enterprise` to 1.4 with `dev.dbos:transact`. Migration 130 drops and recreates the `send_message`
+SQL function with its fourth parameter named `message_id` (Java had `idempotency_key`): calls naming that argument
+must change, and `EXECUTE` grants restricted to specific roles must be redone. Only Java and dbosctl drop and
+recreate it, so cross 130 with one of them: Python's and TypeScript's migration 130 fails on a database Java created
+("cannot change name of input parameter"). Mixing 1.3 and 1.4 executors:
+
+- The computed application version changes with the DBOS version, as from 1.2 to 1.3 (below): pin `withAppVersion`
+  or fork the work across
+- Don't turn on suspend mode until no 1.3 executor or client reads the system database
+- 1.3 takes no advisory lock when claiming from a queue, so a queue 1.3 also serves can briefly exceed its limits
+- Rolling back to 1.3: stop suspending and drain `SUSPENDED` workflows first (see
+  [pattern-sleep.md](pattern-sleep.md)), downgrade `dev.dbos:transact-enterprise` too, and resume and rewind go to
+  the internal queue again
 
 Mixing 1.2 and 1.3 executors during a rolling upgrade:
 
