@@ -2,7 +2,7 @@
 title: Signal Running Workflows with Messages
 impact: MEDIUM
 impactDescription: Exactly-once notifications let workflows wait durably for external events
-tags: communication, messages, send, recv, notifications, webhook
+tags: communication, messages, send, recv, notifications, webhook, suspend
 ---
 
 ## Signal Running Workflows with Messages
@@ -69,5 +69,10 @@ dbos.sendBulk(List.of(
 
 - `DBOSClient.send` and `DBOSClient.sendBulk` do the same from outside the application
 - If the workflow is cancelled while waiting in `recv`, `DBOSWorkflowCancelledException` is thrown
+- For long waits (1.4+, with `withSuspendMode(true)`, `dev.dbos:transact-enterprise` and a DBOS key), `recv(topic, timeout, true)`
+  suspends the workflow instead of holding a thread: it returns a waiting message at once, and otherwise the
+  workflow's status becomes `SUSPENDED` until a send on its topic (from any process or `DBOSClient`) or the timeout
+  wakes it (a process of the workflow's application with suspend mode on does the waking; every process that may run it needs suspend mode on), after which it resumes from its last completed step. See [pattern-sleep.md](pattern-sleep.md) for the
+  rules that apply to every suspend
 
 Reference: [Workflow Messaging](https://docs.dbos.dev/java/tutorials/workflow-communication#workflow-messaging-and-notifications)

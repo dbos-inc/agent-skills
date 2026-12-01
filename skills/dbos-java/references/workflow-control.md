@@ -28,12 +28,13 @@ try {
 import dev.dbos.transact.workflow.ForkOptions;
 import dev.dbos.transact.workflow.RewindOptions;
 
-// Resume a cancelled or stuck workflow from its last completed step. It is re-enqueued
-// on the DBOS internal queue (no flow control), so it starts as soon as it is dequeued
+// Resume a cancelled or stuck workflow from its last completed step. Since 1.4 it goes back
+// on its own queue and partition (the internal queue, no flow control, if it had no queue)
 WorkflowHandle<String, Exception> handle = dbos.resumeWorkflow(workflowId);
 
-// Resume onto a specific queue instead
+// Resume onto a specific queue instead, or (1.4+) into a partition of its own queue
 dbos.resumeWorkflow(workflowId, "recovery-queue");
+dbos.resumeWorkflow(workflowId, null, "customer-42");
 
 // Fork: create a NEW workflow that replays checkpoints before startStep,
 // then re-executes from startStep onward with fixed code
@@ -42,7 +43,8 @@ var forked = dbos.forkWorkflow(workflowId, 2,
         .withApplicationVersion("2.0.0")   // run on the new code version
         .withForkedWorkflowId("retry-123"));
 
-// Cancel: sets status to CANCELLED and preempts at the next step boundary
+// Cancel: sets status to CANCELLED and preempts at the next step boundary;
+// since 1.4 the workflow keeps its queue, partition key and priority
 dbos.cancelWorkflow(workflowId);
 dbos.cancelWorkflow(workflowId, true);       // also cancel descendants
 dbos.cancelWorkflows(List.of("wf-1", "wf-2"));
@@ -85,7 +87,14 @@ affected.
 
 Other control operations:
 
-- `dbos.resumeWorkflows(List<String>)` / `dbos.resumeWorkflows(List<String>, String queueName)` — bulk resume
+- `dbos.resumeWorkflows(List<String>)`, `(List<String>, String queueName)` and (1.4+)
+  `(List<String>, String queueName, String queuePartitionKey)` — bulk resume
+- Since 1.4, resume and rewind default to the workflow's own queue and partition key (the internal queue if it had
+  none), and fork runs on the original's queue, partition key and priority unless `ForkOptions` names others; in 1.3
+  all three used the internal queue. Through `DBOS` they check only what you name: a named queue must exist, and a
+  partition key given with a named queue needs that queue to be partitioned (a key alone goes to the workflow's own
+  queue unchecked; `DBOSClient` checks nothing). Naming a partitioned queue without a key, for a workflow that has none,
+  strands it
 - Resume works on an `ENQUEUED` workflow too, which moves a workflow stranded on a deleted or newly partitioned
   queue; a resumed workflow keeps its application version. Workflows that ended `SUCCESS` or `ERROR` are not resumed
 - `dbos.setWorkflowDelay(workflowId, Duration)` or `setWorkflowDelay(workflowId, Instant)` — hold an enqueued or
@@ -101,7 +110,8 @@ Notes:
   `withIsFork(true)` ([workflow-introspection.md](workflow-introspection.md))
 - Rewind vs. fork: rewind keeps the workflow ID (so senders, event readers and idempotency keys keep working) and
   modifies the original; fork creates a new ID. Rewind only a workflow in a terminal state (`SUCCESS`, `ERROR`,
-  `CANCELLED`, `MAX_RECOVERY_ATTEMPTS_EXCEEDED`); an active one throws `IllegalStateException`, so cancel it first.
+  `CANCELLED`, `MAX_RECOVERY_ATTEMPTS_EXCEEDED`); any other (active, or 1.4's `UNKNOWN`) throws
+  `IllegalStateException`, so cancel an active one first.
   From `startStep` on, rewind discards recorded steps and the output, rolls events back to their value before
   `startStep`, deletes messages the discarded steps consumed (and unconsumed ones), and reopens closed streams.
   `DBOS.rewindWorkflow` also deletes step-factory checkpoints past the cut, so those transactions run again.

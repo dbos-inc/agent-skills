@@ -69,7 +69,8 @@ helpers.
 
 Deleting a queue leaves its enqueued workflows unrunnable — they resume only if a queue with the same name is
 registered later, which is rarely intended. Cancel or drain pending workflows before deleting. To rescue workflows
-already stuck on a deleted queue, move them to a registered queue with `dbos.resumeWorkflow(workflowId, queueName)`.
+already stuck on a deleted queue, move them to a registered queue with `dbos.resumeWorkflow(workflowId, queueName)`;
+since 1.4 a resume without a queue name puts a workflow back on its own queue, so name the new one.
 
 The same management methods are available on `DBOSClient` for admin tooling that runs outside the application.
 

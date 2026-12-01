@@ -36,7 +36,7 @@ try {
   var handle = dbos.startWorkflow(() -> proxy.syncUser(userId), options);
   return handle.workflowId();
 } catch (DBOSQueueDuplicatedException e) {
-  // A sync for this user is already ENQUEUED, DELAYED, or PENDING
+  // A sync for this user is already active: ENQUEUED, DELAYED, PENDING or SUSPENDED
   return null;
 }
 ```
@@ -44,7 +44,7 @@ try {
 Behavior:
 
 - Deduplication is scoped to one queue and one ID; the same ID may be active on a different queue
-- The ID is held while the workflow is `ENQUEUED`, `DELAYED`, or `PENDING`, and released when it completes,
+- The ID is held while the workflow is `ENQUEUED`, `DELAYED`, `SUSPENDED`, or `PENDING`, and released when it completes,
   fails, or is cancelled — the next call then enqueues a fresh workflow
 - Enqueueing a duplicate throws, so callers must handle `DBOSQueueDuplicatedException`. Java has no
   `return-existing` deduplication policy (the Go, Python and TypeScript SDKs can return a handle to the workflow

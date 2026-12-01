@@ -54,12 +54,15 @@ Useful `ListWorkflowsInput` filters (all optional, each returns a new instance):
 
 - `withWorkflowIds(...)`, `withWorkflowIdPrefix(...)`, `withWorkflowName(...)`, `withClassName(...)`,
   `withInstanceName(...)`
-- `withStatus(WorkflowState...)` — `PENDING`, `ENQUEUED`, `DELAYED`, `SUCCESS`, `ERROR`, `CANCELLED`,
-  `MAX_RECOVERY_ATTEMPTS_EXCEEDED`
+- `withStatus(WorkflowState...)` — `PENDING`, `ENQUEUED`, `DELAYED`, `SUSPENDED` (1.4+), `SUCCESS`, `ERROR`,
+  `CANCELLED`, `MAX_RECOVERY_ATTEMPTS_EXCEEDED`, or `UNKNOWN` (1.4+), which matches every status this version doesn't
+  know, such as one a newer DBOS wrote. A workflow read with such a status reports `UNKNOWN`, with the stored status
+  in `WorkflowStatus.unknownStatus()` (null for every known status); `UNKNOWN` is neither `isActive()` nor
+  `isTerminal()`, so a `switch` over `WorkflowState` needs a `default` branch
 - `withStartTime` / `withEndTime` (creation time), `withCompletedAfter` / `withCompletedBefore`,
   `withDequeuedAfter` / `withDequeuedBefore`
 - `withQueueName(...)`, `withQueuesOnly(true)` (workflows on a queue; unless you also filter by status, only
-  `ENQUEUED`/`PENDING`/`DELAYED` ones — Java has no separate `listQueuedWorkflows`), `withExecutorIds(...)`,
+  active ones: `ENQUEUED`/`PENDING`/`DELAYED`/`SUSPENDED` — Java has no separate `listQueuedWorkflows`), `withExecutorIds(...)`,
   `withApplicationVersion(...)`, `withAuthenticatedUser(...)`
 - `withApplicationName(...)` — owning applications on a shared system database; unset lists this application's
   workflows plus unclaimed ones, an empty list lists every application's workflows
@@ -96,9 +99,12 @@ Status values:
 - `ENQUEUED`: durably recorded on a queue, awaiting dequeue
 - `DELAYED`: enqueued with a delay; transitions to `ENQUEUED` when the delay expires
 - `PENDING`: actively executing (or about to)
+- `SUSPENDED` (1.4+): waiting in a suspended `sleep` or `recv`, out of memory; counts as active
 - `SUCCESS` / `ERROR`: terminal
 - `CANCELLED`: cancelled via `cancelWorkflow` (or timed out)
 - `MAX_RECOVERY_ATTEMPTS_EXCEEDED`: exceeded retry attempts on recovery
+- `UNKNOWN` (1.4+): a stored status this version doesn't know, such as one a newer DBOS wrote; `unknownStatus()`
+  names it
 
 `cancelWorkflow(id)` and `cancelWorkflows(ids)` cancel only the named workflows; pass `cancelChildren = true`
 (`cancelWorkflow(id, true)`) to also recursively cancel all descendants.

@@ -4,7 +4,7 @@ description: DBOS Java SDK for building reliable, fault-tolerant applications wi
 license: MIT
 metadata:
   author: dbos
-  version: "1.3.0"
+  version: "1.4.0"
   organization: DBOS
   date: November 2026
   abstract: Comprehensive guide for building fault-tolerant Java applications with DBOS. Covers workflow registration and proxies, steps, queues, communication patterns, Spring Boot integration, and best practices for durable execution.
@@ -47,7 +47,7 @@ Add the DBOS dependency (Java 17+, Gradle 8+ recommended):
 
 ```kotlin
 dependencies {
-    implementation("dev.dbos:transact:1.3.0")
+    implementation("dev.dbos:transact:1.4.0")
     implementation("org.slf4j:slf4j-simple:2.0.17") // to see DBOS log messages
 }
 ```
@@ -55,12 +55,14 @@ dependencies {
 DBOS requires a PostgreSQL-compatible database. Connection settings are typically supplied through
 `DBOS_SYSTEM_JDBC_URL`, `PGUSER`, and `PGPASSWORD`.
 
-Connecting to DBOS Conductor (`withConductorKey`, or `dbos.conductor.key` in Spring Boot) requires
-`dev.dbos:transact-enterprise` at exactly the same version as `dev.dbos:transact`
-(1.3+); otherwise `launch()` throws `IllegalStateException`. Add it only when the application connects to Conductor:
+Connecting to DBOS Conductor (`withConductorKey`, or `dbos.conductor.key` in Spring Boot; 1.3+), and suspending
+workflows (`withSuspendMode`; 1.4+), require `dev.dbos:transact-enterprise` at exactly the same version as
+`dev.dbos:transact`; otherwise `launch()` throws `IllegalStateException`. Suspending also needs a DBOS key: the
+Conductor key, or `withTransactEnterpriseKey` in development. Add the artifact only when the application uses one of
+them:
 
 ```kotlin
-implementation("dev.dbos:transact-enterprise:1.3.0")
+implementation("dev.dbos:transact-enterprise:1.4.0")
 ```
 
 ### DBOS Configuration and Launch
@@ -140,7 +142,7 @@ public String parse(String body) { /* ... */ }
 
 DBOS applications run without Conductor. Add it when the user asks for it, or for what it provides: workflow recovery
 across processes, observability, alerting, visualization, managing workflows from a console, or DBOS Transact
-Enterprise features such as suspending workflows and auto-upgrade. Conductor is either DBOS-hosted
+Enterprise features such as suspending workflows (which can instead use a Transact Enterprise key). Conductor is either DBOS-hosted
 (https://console.dbos.dev) or self-hosted on the user's own infrastructure. The choice is the user's: if they haven't
 made it, ask, describing both neutrally (see `references/lifecycle-config.md`), and don't recommend either. Users who
 don't want workflow data to leave their infrastructure often self-host.
