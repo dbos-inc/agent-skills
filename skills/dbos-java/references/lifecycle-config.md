@@ -198,21 +198,13 @@ users add `dev.dbos:transact-enterprise` (above). A schedule without `cronTimezo
 JVM's zone; set `withCronTimezone` to keep a local zone. Transactional step factories must be created before
 `launch()` (1.3 throws `IllegalStateException` otherwise).
 
-Upgrading to 1.4: it migrates the system database to version 130. With `withMigrate(false)`, run
-`dbosctl sysdb migrate` (dbosctl v0.14.0+) first; a 1.4 `DBOSClient` throws `IllegalStateException` below 130. Upgrade
-`dev.dbos:transact-enterprise` to 1.4 with `dev.dbos:transact`. Migration 130 drops and recreates the `send_message`
-SQL function with its fourth parameter named `message_id` (Java had `idempotency_key`): calls naming that argument
-must change, and `EXECUTE` grants restricted to specific roles must be redone. Only Java and dbosctl drop and
-recreate it, so cross 130 with one of them: Python's and TypeScript's migration 130 fails on a database Java created
-("cannot change name of input parameter"). Mixing 1.3 and 1.4 executors:
+Upgrading to 1.4: upgrade `dev.dbos:transact-enterprise` to 1.4 with `dev.dbos:transact`. Mixing 1.3 and 1.4
+executors:
 
 - The computed application version changes with the DBOS version, as from 1.2 to 1.3 (below): pin `withAppVersion`
   or fork the work across
 - Don't turn on suspend mode until no 1.3 executor or client reads the system database
 - 1.3 takes no advisory lock when claiming from a queue, so a queue 1.3 also serves can briefly exceed its limits
-- Rolling back to 1.3: stop suspending and drain `SUSPENDED` workflows first (see
-  [pattern-sleep.md](pattern-sleep.md)), downgrade `dev.dbos:transact-enterprise` too, and resume and rewind go to
-  the internal queue again
 
 Mixing 1.2 and 1.3 executors during a rolling upgrade:
 
