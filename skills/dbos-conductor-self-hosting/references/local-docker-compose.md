@@ -21,64 +21,17 @@ docker compose up -d
 
 ```bash
 export DBOS_CONDUCTOR_LICENSE_KEY="<trial license key>"   # or put it in a gitignored .env
+curl -sSfLO https://docs.dbos.dev/conductor/docker-compose.yml
 docker compose pull
 docker compose up -d --wait
 docker compose logs conductor | grep "License activated"
 curl -f http://localhost:8090/healthz
 ```
 
-The `docker-compose.yml`:
-
-```yaml
-# DBOS Conductor, the DBOS Console, and Conductor's Postgres database, for a local trial.
-services:
-  postgres:
-    image: postgres:16
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ${PGPASSWORD:-dbos}
-      POSTGRES_DB: dbos_conductor
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 2s
-      retries: 30
-  conductor:
-    image: dbosdev/conductor:latest
-    environment:
-      DBOS__CONDUCTOR_DB_URL: postgresql://postgres:${PGPASSWORD:-dbos}@postgres:5432/dbos_conductor?sslmode=disable
-      DBOS_CONDUCTOR_LICENSE_KEY: ${DBOS_CONDUCTOR_LICENSE_KEY:?set DBOS_CONDUCTOR_LICENSE_KEY to your license key}
-    ports:
-      - "8090:8090"
-    depends_on:
-      postgres:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8090/healthz"]
-      interval: 5s
-      retries: 12
-  console:
-    image: dbosdev/console:latest
-    environment:
-      DBOS_CONDUCTOR_URL: conductor:8090
-    ports:
-      - '${DBOS_CONSOLE_PORT:-80}:8080'
-    depends_on:
-      conductor:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
-      interval: 5s
-      retries: 12
-volumes:
-  postgres_data:
-```
-
 A healthy start logs `Conductor License activated` with the license type, then `Granted all entitlements to self-hosted organization`. The Console is at http://localhost, and applications on the host connect to `ws://localhost:8090/`.
 
 Ports:
-- The file publishes Conductor on port 8090 and the Console on port 80. Without OAuth they have no authentication (see [production-authentication](production-authentication.md))
+- The Compose file publishes Conductor on port 8090 and the Console on port 80. Without OAuth they have no authentication (see [production-authentication](production-authentication.md))
 - If port 80 is taken, set `DBOS_CONSOLE_PORT` (for example `DBOS_CONSOLE_PORT=8081`) and open http://localhost:8081
 - An application running in a container reaches Conductor at `ws://conductor:8090/` as a service in the same Compose project, not at `localhost`
 

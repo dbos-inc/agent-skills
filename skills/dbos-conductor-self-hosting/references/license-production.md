@@ -14,7 +14,7 @@ Commercial or production use of self-hosted Conductor needs a production license
 ```bash
 # A limited-time trial key, created with dbosctl and baked into a production secret
 kubectl create secret generic conductor-license -n dbos \
-  --from-literal=license-key="$(dbosctl license-key create --profile managed)"
+  --from-literal=license-key="$(dbosctl license-key create --profile dbos)"
 ```
 
 **Correct (the production license key, from DBOS, in the secret store):**

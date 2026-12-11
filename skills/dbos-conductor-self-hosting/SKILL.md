@@ -69,10 +69,11 @@ The license key is not the key applications use. Never use one in place of the o
 
 ### Local Trial
 
-With a trial key, run Conductor, the Console and Conductor's Postgres with the `docker-compose.yml` in `references/local-docker-compose.md`:
+With a trial key, download the `docker-compose.yml` the DBOS docs publish and run Conductor, the Console and Conductor's Postgres:
 
 ```bash
 export DBOS_CONDUCTOR_LICENSE_KEY="<trial license key>"
+curl -sSfLO https://docs.dbos.dev/conductor/docker-compose.yml
 docker compose pull
 docker compose up -d --wait
 docker compose logs conductor | grep "License activated"

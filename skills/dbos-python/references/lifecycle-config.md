@@ -117,10 +117,10 @@ Conductor runs in one of two places. Which one is the user's choice: if they hav
 | | DBOS-hosted | Self-hosted |
 |---|---|---|
 | Who runs it | DBOS, at https://console.dbos.dev | The user, on their own infrastructure (see the `dbos-conductor-self-hosting` skill) |
-| Setup | Register the app and create an API key in the DBOS Console | Deploy Conductor, then register the app and create an API key in its console |
+| Setup | Register the app and create an API key in the DBOS Console | Deploy Conductor (to try it locally, with the Docker Compose file at https://docs.dbos.dev/conductor/docker-compose.yml), then register the app and create an API key in its console |
 | Configuration | `conductor_key` | `conductor_key` and `conductor_url` |
 | Workflow data | Workflow metadata goes to DBOS. Workflow data such as inputs and outputs is also sent, for display in the console, unless metadata-only mode is on (`conductor_metadata_only_mode`; DBOS Teams plan or above). Conductor never stores application data or connects to the app's database | Stays on the user's infrastructure. Conductor contacts DBOS only to validate its license at startup, and not at all with an offline license key (for air-gapped environments; the user requests one from contact@dbos.dev) |
-| License | Covered by the user's DBOS plan | A self-serve trial key to evaluate; for production, a license key the user requests from contact@dbos.dev |
+| License | Covered by the user's DBOS plan | A trial key to evaluate, self-serve: `dbosctl license-key create --profile dbos`, after `dbosctl config set dbos --managed` and `dbosctl login --profile dbos`, or https://console.dbos.dev/settings/license-key. For production, a license key the user requests from contact@dbos.dev |
 
 Either way, connecting requires the `dbos-enterprise` package. Without it, setting `conductor_key` (or deploying to DBOS Cloud, which always connects to Conductor) raises `DBOSInitializationError` at initialization:
 

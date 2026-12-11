@@ -14,8 +14,8 @@ dbosctl talks to one Conductor per profile. A DBOS-managed profile (`--managed`)
 ```bash
 # Registers the application and creates the key on DBOS-hosted Conductor,
 # so the self-hosted Conductor never sees them
-dbosctl app register my-app --profile managed
-dbosctl api-key create my-app-key --profile managed
+dbosctl app register my-app --profile dbos
+dbosctl api-key create my-app-key --profile dbos
 ```
 
 **Correct (a profile for the self-hosted Conductor):**
@@ -41,6 +41,6 @@ Notes:
 - `api-key create` prints the key alone on stdout and is the only time it is shown; `--app` limits it to some applications
 - The `--url` is Conductor's HTTP(S) address (`http://localhost:8090`, or your proxy's `https://` URL with its Conductor prefix), not the `ws://` or `wss://` URL applications use
 - The OIDC client for dbosctl must allow the device authorization flow (see [production-authentication](production-authentication.md))
-- Creating a trial license key needs the managed profile, not this one: `dbosctl license-key create --profile managed` (see [license-trial-key](license-trial-key.md)). Production license keys don't come from dbosctl: the user requests one from contact@dbos.dev
+- Creating a trial license key needs the managed profile, not this one: `dbosctl license-key create --profile dbos` (see [license-trial-key](license-trial-key.md)). Production license keys don't come from dbosctl: the user requests one from contact@dbos.dev
 
 Reference: [dbosctl](https://docs.dbos.dev/conductor/reference/dbosctl)
