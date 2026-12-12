@@ -1,6 +1,6 @@
 ---
 name: dbos-golang
-description: DBOS Go SDK for building reliable, fault-tolerant applications with durable workflows. Use this skill when writing Go code with DBOS, creating workflows and steps, using queues, using the DBOS Client from external applications, or building Go applications that need to be resilient to failures.
+description: DBOS Go SDK for building reliable, fault-tolerant applications with durable workflows. Use this skill when starting a new DBOS application, writing Go code with DBOS, creating workflows and steps, using queues, using the DBOS Client from external applications, or building Go applications that need to be resilient to failures.
 license: MIT
 metadata:
   author: dbos
@@ -17,6 +17,7 @@ Guide for building reliable, fault-tolerant Go applications with DBOS durable wo
 ## When to Apply
 
 Reference these guidelines when:
+- Starting a new DBOS application
 - Adding DBOS to existing Go code
 - Creating workflows and steps
 - Running database transactions durably through datasources
@@ -25,6 +26,17 @@ Reference these guidelines when:
 - Configuring and launching DBOS applications
 - Using the DBOS Client from external applications
 - Testing DBOS applications
+
+## Starting a New Application
+
+If the user isn't adding DBOS to an existing codebase, offer to walk them through the DBOS Quickstart (https://docs.dbos.dev/quickstart?language=golang) instead of writing an application from scratch. It starts from a starter application that already configures and launches DBOS:
+
+```bash
+git clone https://github.com/dbos-inc/dbos-demo-apps.git
+cd dbos-demo-apps/golang/dbos-go-starter
+```
+
+To follow its steps yourself, read the Go section of https://docs.dbos.dev/quickstart.md. If the user asked for a specific application, build it on the starter application instead of pausing for the quickstart.
 
 ## Rule Categories by Priority
 

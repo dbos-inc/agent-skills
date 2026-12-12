@@ -97,6 +97,8 @@ See `references/production-deployment.md`, `references/production-authentication
 
 ### Connect an Application
 
+If the user has no application to connect and isn't adding DBOS to an existing codebase, offer to walk them through the DBOS Quickstart with self-hosted Conductor (https://docs.dbos.dev/quickstart?language=python&conductor=self-hosted, or `language=typescript`, `golang` or `java`). It builds a starter application and connects it to a local Conductor.
+
 1. In your self-hosted Console, not https://console.dbos.dev, register the application under the exact name in its DBOS configuration, and generate an API key. Or use dbosctl (see `references/connect-dbosctl.md`).
 2. Install the DBOS enterprise package for the application's language.
 3. Give the application the API key and your Conductor's WebSocket URL:

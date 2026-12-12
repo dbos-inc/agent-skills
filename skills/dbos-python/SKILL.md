@@ -1,6 +1,6 @@
 ---
 name: dbos-python
-description: DBOS Python SDK (3.x) for building reliable, fault-tolerant applications with durable workflows. Use this skill when writing Python code with DBOS, creating workflows and steps, using queues, datasource transactions, or schedules, using DBOSClient from external applications, upgrading DBOS Python 2.x code to 3.x, or building applications that need to be resilient to failures.
+description: DBOS Python SDK (3.x) for building reliable, fault-tolerant applications with durable workflows. Use this skill when starting a new DBOS application, writing Python code with DBOS, creating workflows and steps, using queues, datasource transactions, or schedules, using DBOSClient from external applications, upgrading DBOS Python 2.x code to 3.x, or building applications that need to be resilient to failures.
 license: MIT
 metadata:
   author: dbos
@@ -17,6 +17,7 @@ Guide for building reliable, fault-tolerant Python applications with DBOS durabl
 ## When to Apply
 
 Reference these guidelines when:
+- Starting a new DBOS application
 - Adding DBOS to existing Python code
 - Creating workflows and steps
 - Using queues for concurrency control
@@ -25,6 +26,20 @@ Reference these guidelines when:
 - Using DBOSClient from external applications
 - Testing DBOS applications
 - Upgrading DBOS Python 2.x code to 3.x
+
+## Starting a New Application
+
+If the user isn't adding DBOS to an existing codebase, offer to walk them through the DBOS Quickstart (https://docs.dbos.dev/quickstart?language=python) instead of writing an application from scratch. It starts from a starter application that already configures and launches DBOS:
+
+```bash
+python3 -m venv dbos-app-starter/.venv
+cd dbos-app-starter
+source .venv/bin/activate
+pip install dbos 'fastapi[standard]'
+dbos init --template dbos-app-starter
+```
+
+To follow its steps yourself, read the Python section of https://docs.dbos.dev/quickstart.md. If the user asked for a specific application, build it on the starter application instead of pausing for the quickstart.
 
 ## Rule Categories by Priority
 

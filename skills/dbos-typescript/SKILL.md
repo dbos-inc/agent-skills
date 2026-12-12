@@ -1,6 +1,6 @@
 ---
 name: dbos-typescript
-description: DBOS TypeScript SDK for building reliable, fault-tolerant applications with durable workflows. Use this skill when writing TypeScript code with DBOS, creating workflows and steps, using queues, using DBOSClient from external applications, or building applications that need to be resilient to failures.
+description: DBOS TypeScript SDK for building reliable, fault-tolerant applications with durable workflows. Use this skill when starting a new DBOS application, writing TypeScript code with DBOS, creating workflows and steps, using queues, using DBOSClient from external applications, or building applications that need to be resilient to failures.
 license: MIT
 metadata:
   author: dbos
@@ -17,6 +17,7 @@ Guide for building reliable, fault-tolerant TypeScript applications with DBOS du
 ## When to Apply
 
 Reference these guidelines when:
+- Starting a new DBOS application
 - Adding DBOS to existing TypeScript code
 - Creating workflows and steps
 - Using queues for concurrency control
@@ -24,6 +25,17 @@ Reference these guidelines when:
 - Configuring and launching DBOS applications
 - Using DBOSClient from external applications
 - Testing DBOS applications
+
+## Starting a New Application
+
+If the user isn't adding DBOS to an existing codebase, offer to walk them through the DBOS Quickstart (https://docs.dbos.dev/quickstart?language=typescript) instead of writing an application from scratch. It starts from a starter application that already configures and launches DBOS:
+
+```bash
+npx @dbos-inc/create@latest --template dbos-node-starter
+cd dbos-node-starter
+```
+
+To follow its steps yourself, read the TypeScript section of https://docs.dbos.dev/quickstart.md. If the user asked for a specific application, build it on the starter application instead of pausing for the quickstart.
 
 ## Rule Categories by Priority
 

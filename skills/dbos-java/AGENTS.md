@@ -4,7 +4,7 @@
 
 ## Overview
 
-DBOS Java SDK for building reliable, fault-tolerant applications with durable workflows. Use this skill when writing Java or Kotlin code with DBOS, creating workflows and steps, using queues, integrating DBOS with Spring Boot, using DBOSClient from external applications, or building JVM applications that need to be resilient to failures.
+DBOS Java SDK for building reliable, fault-tolerant applications with durable workflows. Use this skill when starting a new DBOS application, writing Java or Kotlin code with DBOS, creating workflows and steps, using queues, integrating DBOS with Spring Boot, using DBOSClient from external applications, or building JVM applications that need to be resilient to failures.
 
 ## Structure
 
