@@ -19,11 +19,11 @@ For example prompts, debugging workflows with the DBOS MCP server, and AI-readab
 
 | Skill | Use it for |
 | ----- | ---------- |
-| [`dbos-python`](skills/dbos-python/SKILL.md) | Building with the [DBOS Python SDK](https://docs.dbos.dev/python/programming-guide) |
-| [`dbos-typescript`](skills/dbos-typescript/SKILL.md) | Building with the [DBOS TypeScript SDK](https://docs.dbos.dev/typescript/programming-guide) |
-| [`dbos-golang`](skills/dbos-golang/SKILL.md) | Building with the [DBOS Go SDK](https://docs.dbos.dev/golang/programming-guide) |
-| [`dbos-java`](skills/dbos-java/SKILL.md) | Building with the [DBOS Java SDK](https://docs.dbos.dev/java/programming-guide) |
-| [`dbos-rust`](skills/dbos-rust/SKILL.md) | Building with the [DBOS Rust SDK](https://docs.dbos.dev/rust/programming-guide) |
+| [`dbos-python`](skills/dbos-python/SKILL.md) | Building with [DBOS Python](https://docs.dbos.dev/python/programming-guide) |
+| [`dbos-typescript`](skills/dbos-typescript/SKILL.md) | Building with [DBOS TypeScript](https://docs.dbos.dev/typescript/programming-guide) |
+| [`dbos-golang`](skills/dbos-golang/SKILL.md) | Building with [DBOS Go](https://docs.dbos.dev/golang/programming-guide) |
+| [`dbos-java`](skills/dbos-java/SKILL.md) | Building with [DBOS Java](https://docs.dbos.dev/java/programming-guide) |
+| [`dbos-rust`](skills/dbos-rust/SKILL.md) | Building with [DBOS Rust](https://docs.dbos.dev/rust/programming-guide) |
 | [`dbos-conductor-self-hosting`](skills/dbos-conductor-self-hosting/SKILL.md) | [Self-hosting DBOS Conductor](https://docs.dbos.dev/conductor/self-hosting/hosting-conductor) |
 
 ## Documentation for AI Agents
