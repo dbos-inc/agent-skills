@@ -55,4 +55,6 @@ async def async_delayed_task():
     await run_async_task()
 ```
 
+For long sleeps, suspend the workflow with `DBOS.sleep(seconds, suspend=True)` so it uses no thread or queue capacity while it sleeps (DBOS Enterprise Extensions, see [enterprise-suspend](enterprise-suspend.md)).
+
 Reference: [Durable Sleep](https://docs.dbos.dev/python/tutorials/workflow-tutorial#durable-sleep)

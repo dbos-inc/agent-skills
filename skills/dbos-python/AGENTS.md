@@ -4,7 +4,7 @@
 
 ## Overview
 
-DBOS Python SDK (3.x) for building reliable, fault-tolerant applications with durable workflows. Use this skill when starting a new DBOS application, writing Python code with DBOS, creating workflows and steps, using queues, datasource transactions, or schedules, using DBOSClient from external applications, upgrading DBOS Python 2.x code to 3.x, or building applications that need to be resilient to failures.
+DBOS Python SDK (3.x) for building reliable, fault-tolerant applications with durable workflows. Use this skill when starting a new DBOS application, writing Python code with DBOS, creating workflows and steps, using queues, datasource transactions, or schedules, using DBOSClient from external applications, upgrading DBOS Python 2.x code to 3.x, using DBOS Enterprise Extensions (suspending workflows, external storage for large objects, workflow archiving to Parquet, sharding, retention policies, dbos[enterprise]), or building applications that need to be resilient to failures.
 
 ## Structure
 
@@ -35,6 +35,7 @@ dbos-python/
 | 7 | Testing | LOW-MEDIUM | `test-` |
 | 8 | Client | MEDIUM | `client-` |
 | 9 | Advanced | LOW | `advanced-` |
+| 10 | Enterprise | MEDIUM | `enterprise-` |
 
 Reference files are named `{prefix}-{topic}.md` (e.g., `query-missing-indexes.md`).
 
@@ -56,6 +57,13 @@ Reference files are named `{prefix}-{topic}.md` (e.g., `query-missing-indexes.md
 - `references/comm-events.md`
 - `references/comm-messages.md`
 - `references/comm-streaming.md`
+
+**Enterprise** (`enterprise-`):
+- `references/enterprise-archiving.md`
+- `references/enterprise-external-storage.md`
+- `references/enterprise-overview.md`
+- `references/enterprise-sharding.md`
+- `references/enterprise-suspend.md`
 
 **Lifecycle** (`lifecycle-`):
 - `references/lifecycle-config.md`
@@ -97,4 +105,4 @@ Reference files are named `{prefix}-{topic}.md` (e.g., `query-missing-indexes.md
 
 ---
 
-*37 reference files across 9 categories*
+*42 reference files across 10 categories*

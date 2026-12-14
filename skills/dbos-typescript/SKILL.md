@@ -1,6 +1,6 @@
 ---
 name: dbos-typescript
-description: DBOS TypeScript SDK for building reliable, fault-tolerant applications with durable workflows. Use this skill when starting a new DBOS application, writing TypeScript code with DBOS, creating workflows and steps, using queues, using DBOSClient from external applications, or building applications that need to be resilient to failures.
+description: DBOS TypeScript SDK for building reliable, fault-tolerant applications with durable workflows. Use this skill when starting a new DBOS application, writing TypeScript code with DBOS, creating workflows and steps, using queues, using DBOSClient from external applications, using DBOS Enterprise Extensions (suspending workflows, external storage for large objects, workflow archiving to Parquet, sharding, retention policies, @dbos-inc/dbos-enterprise), or building applications that need to be resilient to failures.
 license: MIT
 metadata:
   author: dbos
@@ -25,6 +25,7 @@ Reference these guidelines when:
 - Configuring and launching DBOS applications
 - Using DBOSClient from external applications
 - Testing DBOS applications
+- Using DBOS Enterprise Extensions: suspending workflows, external storage, workflow archiving, sharding, retention
 
 ## Starting a New Application
 
@@ -50,6 +51,7 @@ To follow its steps yourself, read the TypeScript section of https://docs.dbos.d
 | 7 | Testing | LOW-MEDIUM | `test-` |
 | 8 | Client | MEDIUM | `client-` |
 | 9 | Advanced | LOW | `advanced-` |
+| 10 | Enterprise | MEDIUM | `enterprise-` |
 
 ## Critical Rules
 
@@ -125,7 +127,7 @@ await DBOS.launch({
 - Do NOT modify global variables from workflows or steps
 - Register queues (`DBOS.registerQueue`) and create schedules (`DBOS.applySchedules`/`DBOS.createSchedule`) AFTER `DBOS.launch()` - they are stored in the system database
 - Steps are only durable when called from a workflow; outside a workflow they run as plain function calls
-- Connecting to DBOS Conductor (`conductorKey`, or deploying to DBOS Cloud), and auto-upgrade (`autoUpgrade`) require installing `@dbos-inc/dbos-enterprise` at the same minor version as `@dbos-inc/dbos-sdk`; auto-upgrade also needs an entitled key (`conductorKey`, or `transactEnterpriseKey` in development). See `references/lifecycle-config.md`
+- DBOS Enterprise Extensions features require installing `@dbos-inc/dbos-enterprise` at the same minor version as `@dbos-inc/dbos-sdk`: connecting to Conductor (`conductorKey`, or deploying to DBOS Cloud), auto-upgrade (`autoUpgrade`), suspending workflows (`suspendMode`), external storage (`externalStores`), workflow archiving (`workflowArchive`), and sharding (`sharding`, DBOS Enterprise plan only). They are entitled by the `conductorKey` passed to `DBOS.launch` in production; `transactEnterpriseKey` is for development and testing only. Retention policies are set in the DBOS Console, not in code. See `references/enterprise-overview.md`
 - Do NOT set `enablePatching` (deprecated in 5.4): `DBOS.patch()` and `DBOS.deprecatePatch()` work without it. To let patched code recover older workflows, pin `applicationVersion` or use auto-upgrade (see `references/advanced-patching.md`)
 
 ## How to Use

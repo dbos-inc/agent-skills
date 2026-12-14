@@ -72,7 +72,11 @@ All fields except `name` are optional. `DBOS.launch()` throws `DBOSInitializatio
 | **transactEnterpriseKey** | Key entitling the app to DBOS Transact Enterprise features without Conductor. Development only; in production, pass `conductorKey` to `DBOS.launch` (it stands in for this key) | `undefined` |
 | **autoUpgrade** | Auto-upgrade every workflow except those registered with `autoUpgrade: false` (see `advanced-patching.md`). Requires DBOS Transact Enterprise | `false` |
 | **autoUpgradeIntervalMs** | Milliseconds between auto-upgrade passes | `30000` |
-| **autoUpgradeGraceMs** | Milliseconds the latest version must have been the latest before `PENDING` workflows on older versions are moved (`ENQUEUED`/`DELAYED` move without waiting) | `0` |
+| **autoUpgradeGraceMs** | Milliseconds the latest version must have been the latest before `PENDING` workflows on older versions are moved (`ENQUEUED`/`DELAYED`/`SUSPENDED` move without waiting) | `0` |
+| **suspendMode** | Let workflows suspend while waiting with `{ suspend: true }` (see `enterprise-suspend.md`). Requires DBOS Enterprise Extensions | `false` |
+| **externalStores** | Stores for large objects (see `enterprise-external-storage.md`). Requires DBOS Enterprise Extensions | `undefined` |
+| **workflowArchive** | Archive completed workflows, such as to a `ParquetArchive` (see `enterprise-archiving.md`). Not supported with sharding or CockroachDB. Requires DBOS Enterprise Extensions | `undefined` |
+| **sharding** | Use a sharded system database (see `enterprise-sharding.md`). Requires DBOS Enterprise Extensions and the DBOS Enterprise plan | `false` |
 | **systemDatabaseUrl** | Postgres connection string for system DB | `postgresql://postgres:dbos@localhost:5432/[name]_dbos_sys` |
 | **systemDatabasePoolSize** | System DB connection pool size | `10` |
 | **systemDatabasePollingConcurrency** | Max concurrent database-backed polling reads from wait operations (`getResult`, `waitFirst`, `recv`, `getEvent`, ...), so high-fan-out polling can't starve enqueue/dequeue, status writes, recovery, and cancellation. Non-positive disables the limit | Half the pool size (min 1) |
@@ -127,7 +131,7 @@ await DBOS.launch({
 
 For a self-hosted Conductor, `DBOS_CONDUCTOR_URL` is its WebSocket URL: `ws://localhost:8090/` for a local trial, or the `wss://` URL of its TLS proxy in production. The API key comes from that Conductor's console, not https://console.dbos.dev.
 
-The same package provides the DBOS Transact Enterprise feature auto-upgrade (`autoUpgrade`, see `advanced-patching.md`). It also requires a key whose organization is entitled to it, which `DBOS.launch` checks with Conductor: the `conductorKey` in production or, in development without Conductor, `transactEnterpriseKey` in `DBOS.setConfig` (a Conductor API key from the DBOS Console). A missing package, key, or entitlement makes `DBOS.launch` throw `DBOSInitializationError`.
+The same package provides the DBOS Transact Enterprise feature auto-upgrade (`autoUpgrade`, see `advanced-patching.md`). It also requires a key whose organization is entitled to it, which `DBOS.launch` checks with Conductor: the `conductorKey` in production or, in development without Conductor, `transactEnterpriseKey` in `DBOS.setConfig` (a Conductor API key from the DBOS Console). A missing package, key, or entitlement makes `DBOS.launch` throw `DBOSInitializationError`. For the package's other features (suspending workflows, external storage, archiving, sharding, retention), see `enterprise-overview.md`.
 
 ## Least-Privilege Deployment
 

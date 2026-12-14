@@ -56,4 +56,6 @@ async function myWorkflowFn() {
 }
 ```
 
+For long sleeps, suspend the workflow with `DBOS.sleep(ms, { suspend: true })` so it uses no memory or queue capacity while it sleeps (DBOS Enterprise Extensions, see `enterprise-suspend.md`).
+
 Reference: [Durable Sleep](https://docs.dbos.dev/typescript/tutorials/workflow-tutorial#durable-sleep)

@@ -71,6 +71,8 @@ Config fields:
 - `AutoUpgrade`: Auto-upgrade every registered workflow except those registered with `dbos.WithAutoUpgrade(false)` (default: `false`; requires the enterprise import and an entitled key; see [advanced-patching.md](advanced-patching.md#auto-upgrade))
 - `AutoUpgradeInterval`: Time between two auto-upgrade passes (default: 30s)
 - `AutoUpgradeGracePeriod`: How long the latest application version must have been the latest before auto-upgrade re-enqueues `PENDING` workflows left on older versions; `ENQUEUED` and `DELAYED` workflows move without waiting (default: 0)
+- `SuspendMode`: Let `Sleep` and `Recv` suspend a waiting workflow with `WithSleepSuspend`/`WithRecvSuspend` (default: `false`; requires the enterprise import and an entitled key; see [enterprise-suspend.md](enterprise-suspend.md))
+- `Sharding`: Use a sharded system database; `DatabaseURL` or `SystemDBPool` must point at the sharding router (default: `false`; requires the enterprise import, an entitled key, and the DBOS Enterprise plan; see [enterprise-sharding.md](enterprise-sharding.md))
 - `ApplicationVersion`: App version — set to `"0.1.0"` in new applications (overridden by `DBOS__APPVERSION` env var; auto-computed from binary hash if not set)
 - `ExecutorID`: Executor identifier (overridden by `DBOS__VMID` env var; default: `"local"`)
 - `EnablePatching`: Deprecated (v1.8.0). `dbos.Patch` and `dbos.DeprecatePatch` no longer require it; it only pins the application version to `"PATCHING_ENABLED"` and logs a warning. Set `ApplicationVersion` instead
@@ -117,7 +119,7 @@ ctx, err := dbos.NewContext(context.Background(), dbos.Config{
 
 For a self-hosted Conductor, `DBOS_CONDUCTOR_URL` is its WebSocket URL: `ws://localhost:8090/` for a local trial, or the `wss://` URL of its TLS proxy in production. The API key comes from that Conductor's console, not https://console.dbos.dev.
 
-Without the import, `NewContext` fails with an initialization error whenever `ConductorAPIKey` is set or the application runs in DBOS Cloud. Conductor configuration is otherwise unchanged; applications that neither connect to Conductor nor auto-upgrade workflows need no import. The same import provides auto-upgrade, which also requires a key whose organization is entitled to it (`ConductorAPIKey`, or `TransactEnterpriseKey` in development); see [advanced-patching.md](advanced-patching.md#auto-upgrade).
+Without the import, `NewContext` fails with an initialization error whenever `ConductorAPIKey` is set or the application runs in DBOS Cloud. Conductor configuration is otherwise unchanged; applications that neither connect to Conductor nor auto-upgrade workflows need no import. The same import provides auto-upgrade, which also requires a key whose organization is entitled to it (`ConductorAPIKey`, or `TransactEnterpriseKey` in development); see [advanced-patching.md](advanced-patching.md#auto-upgrade). For its other features (suspending workflows, sharding, retention), see [enterprise-overview.md](enterprise-overview.md).
 
 ### Alert Handler
 

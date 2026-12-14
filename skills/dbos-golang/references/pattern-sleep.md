@@ -49,4 +49,6 @@ func scheduledTask(ctx dbos.Context, task string) (string, error) {
 }
 ```
 
+For long sleeps, pass `dbos.WithSleepSuspend()` so the workflow uses no memory or queue capacity while it sleeps; return the `dbos.ErrWorkflowSuspended` error it produces (DBOS Enterprise Extensions, see [enterprise-suspend.md](enterprise-suspend.md)).
+
 Reference: [Durable Sleep](https://docs.dbos.dev/golang/tutorials/workflow-tutorial#durable-sleep)

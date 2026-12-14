@@ -122,4 +122,6 @@ DBOS.send_bulk([
 
 To send a message atomically with your own database writes (commit together or not at all), use `DBOSClient.send_in_transaction` / `send_bulk_in_transaction` inside a transaction on the system database; see [client-enqueue](client-enqueue.md).
 
+For long waits, `DBOS.recv(topic, timeout_seconds=..., suspend=True)` suspends the workflow until a message arrives or the timeout passes, instead of holding a thread (DBOS Enterprise Extensions, see [enterprise-suspend](enterprise-suspend.md)).
+
 Reference: [Workflow Messaging](https://docs.dbos.dev/python/tutorials/workflow-communication#workflow-messaging-and-notifications)

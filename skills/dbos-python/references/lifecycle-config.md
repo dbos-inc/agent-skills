@@ -94,7 +94,11 @@ All fields except `name` are optional:
 | **transact_enterprise_key** | Key entitling the app to DBOS Transact Enterprise features without Conductor. Development only; in production, connect to Conductor (`conductor_key` stands in for it) | `None` |
 | **auto_upgrade** | Auto-upgrade every workflow except those with `@DBOS.workflow(auto_upgrade=False)` (see [advanced-patching](advanced-patching.md)). Requires DBOS Transact Enterprise | `False` |
 | **auto_upgrade_interval_sec** | Seconds between auto-upgrade passes | `30` |
-| **auto_upgrade_grace_sec** | Seconds the latest version must have been the latest before `PENDING` workflows on older versions are moved (`ENQUEUED`/`DELAYED` move without waiting) | `0` |
+| **auto_upgrade_grace_sec** | Seconds the latest version must have been the latest before `PENDING` workflows on older versions are moved (`ENQUEUED`/`DELAYED`/`SUSPENDED` move without waiting) | `0` |
+| **suspend_mode** | Let workflows suspend while waiting with `suspend=True` (see [enterprise-suspend](enterprise-suspend.md)). Requires DBOS Enterprise Extensions | `False` |
+| **external_stores** | Stores for large objects (see [enterprise-external-storage](enterprise-external-storage.md)). Requires DBOS Enterprise Extensions | `None` |
+| **workflow_archive** | Archive completed workflows, such as to a `ParquetArchive` (see [enterprise-archiving](enterprise-archiving.md)). Not supported with sharding or CockroachDB. Requires DBOS Enterprise Extensions | `None` |
+| **sharding** | Use a sharded system database (see [enterprise-sharding](enterprise-sharding.md)). Requires DBOS Enterprise Extensions and the DBOS Enterprise plan | `False` |
 | **enable_otlp** | Enable OpenTelemetry spans for workflows and steps | `False` |
 | **otlp_traces_endpoints** | OTLP trace receiver URLs (built-in exporter) | `None` |
 | **otlp_logs_endpoints** | OTLP log receiver URLs (built-in exporter) | `None` |
@@ -142,7 +146,7 @@ config: DBOSConfig = {
 
 For a self-hosted Conductor, `DBOS_CONDUCTOR_URL` is its WebSocket URL: `ws://localhost:8090/` for a local trial, or the `wss://` URL of its TLS proxy in production. The API key comes from that Conductor's console, not https://console.dbos.dev.
 
-The same package provides the DBOS Transact Enterprise feature auto-upgrade (`auto_upgrade`, see [advanced-patching](advanced-patching.md)). It also requires a key whose organization is entitled to it, which DBOS checks with Conductor at initialization: the `conductor_key` in production or, in development without Conductor, `transact_enterprise_key` (a Conductor API key from the DBOS Console). A missing package, key, or entitlement raises `DBOSInitializationError`.
+The same package provides the DBOS Transact Enterprise feature auto-upgrade (`auto_upgrade`, see [advanced-patching](advanced-patching.md)). It also requires a key whose organization is entitled to it, which DBOS checks with Conductor at initialization: the `conductor_key` in production or, in development without Conductor, `transact_enterprise_key` (a Conductor API key from the DBOS Console). A missing package, key, or entitlement raises `DBOSInitializationError`. For the package's other features (suspending workflows, external storage, archiving, sharding, retention), see [enterprise-overview](enterprise-overview.md).
 
 ### Application Name
 
