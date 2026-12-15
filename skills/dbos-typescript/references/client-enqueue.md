@@ -84,7 +84,7 @@ const result = await handle.getResult(); // type: string
 - `serializationType`: Serialization strategy for workflow arguments (`"portable"` for cross-language interop, otherwise the configured serializer is used)
 - `attributes`, `authenticatedUser`, `authenticatedRoles`, `shardKey`
 
-Called from workflow code, `enqueue` is a checkpointed step and the enqueued workflow becomes a child of the caller (see `client-setup.md`).
+Since 5.8, called from workflow code, `enqueue` is a checkpointed step and the enqueued workflow becomes a child of the caller (see `client-setup.md`).
 
 **Durable object example:**
 

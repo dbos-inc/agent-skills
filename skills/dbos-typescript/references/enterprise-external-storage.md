@@ -73,7 +73,7 @@ With several stores, each needs a unique store ID, and storing must name one: `D
 
 ### Caching
 
-Within a workflow, a stored or loaded object stays in memory until the workflow finishes, so later loads in the same process skip the download (each load returns its own copy). Outside a workflow and in a `DBOSClient`, nothing is cached. For values too large to keep in memory, pass `cache: false` (a load still reads an object that is already cached):
+Within a workflow, a stored or loaded object stays in memory until the workflow finishes, so later loads in the same process skip the download (each load returns its own copy). Outside a workflow and in a `DBOSClient`, nothing is cached. For values too large to keep in memory, pass `cache: false` (5.8+) (a load still reads an object that is already cached):
 
 ```typescript
 const ref = await DBOS.storeExternalObject(hugeDataset, { cache: false });

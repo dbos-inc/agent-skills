@@ -60,7 +60,7 @@ When workflow executes, it uses the **last** inputs passed to `debounce`.
 
 ### Debouncing Instance Methods
 
-To debounce a method of a configured instance or a durable object, create the debouncer for the method **of the class** and pass the instance or durable object reference as the first argument of each `debounce` call. Each instance is debounced separately. Bound methods raise `TypeError`.
+To debounce a method of a configured instance or a durable object (3.8+), create the debouncer for the method **of the class** and pass the instance or durable object reference as the first argument of each `debounce` call. Each instance is debounced separately. Bound methods raise `TypeError`.
 
 **Incorrect (bound method):**
 

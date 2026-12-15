@@ -121,7 +121,8 @@ class Agent extends DurableObject {
   }
 }
 
-await Agent.ref("user-42").onMessage("hello");
+// After DBOS.launch():
+// await Agent.ref("user-42").onMessage("hello");
 ```
 
 To process one message at a time per object, enqueue on a partitioned queue keyed by object ID. See `references/pattern-durable-objects.md`.
@@ -150,7 +151,7 @@ await DBOS.launch({
 - Do NOT modify global variables from workflows or steps
 - Register queues (`DBOS.registerQueue`) and create schedules (`DBOS.applySchedules`/`DBOS.createSchedule`) AFTER `DBOS.launch()` - they are stored in the system database
 - Steps are only durable when called from a workflow; outside a workflow they run as plain function calls
-- Cancelling a workflow keeps it on its queue, and resuming re-enqueues it there: `resumeWorkflow` does not bypass queue limits (see `references/workflow-control.md`)
+- Since 5.6, `resumeWorkflow` re-enqueues a workflow on its own queue (a cancelled workflow keeps its queue assignment), so it does not bypass queue limits (see `references/workflow-control.md`)
 - DBOS Enterprise Extensions features require installing `@dbos-inc/dbos-enterprise` at the same minor version as `@dbos-inc/dbos-sdk`: connecting to Conductor (`conductorKey`, or deploying to DBOS Cloud), auto-upgrade (`autoUpgrade`), suspending workflows (`suspendMode`), external storage (`externalStores`), workflow archiving (`workflowArchive`), and sharding (`sharding`, DBOS Enterprise plan only). They are entitled by the `conductorKey` passed to `DBOS.launch` in production; `transactEnterpriseKey` is for development and testing only. Retention policies are set in the DBOS Console, not in code. See `references/enterprise-overview.md`
 - Do NOT set `enablePatching` (deprecated in 5.4): `DBOS.patch()` and `DBOS.deprecatePatch()` work without it. To let patched code recover older workflows, pin `applicationVersion` or use auto-upgrade (see `references/advanced-patching.md`)
 

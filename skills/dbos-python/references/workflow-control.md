@@ -34,7 +34,7 @@ cleanup_resources()
 
 ### Cancel
 
-Stop a workflow (its status becomes `CANCELLED`; it keeps its queue, so a later resume re-enqueues it there):
+Stop a workflow (its status becomes `CANCELLED`; since 3.6 it keeps its queue assignment, so a later resume re-enqueues it there):
 
 ```python
 DBOS.cancel_workflow(workflow_id)  # Cancels this workflow only, NOT its children
@@ -62,7 +62,7 @@ result = handle.get_result()
 handle = DBOS.resume_workflow(workflow_id, queue_name="retry_queue", queue_partition_key="user-42")
 ```
 
-Resuming re-enqueues the workflow on its own queue (an internal queue if it had none), so that queue's limits apply; it does not bypass the queue. `queue_name` / `queue_partition_key` move it instead. `resume_workflows(workflow_ids, ...)` takes the same options.
+Since 3.6, resuming re-enqueues the workflow on its own queue (an internal queue if it had none), so that queue's limits apply; it does not bypass the queue (earlier versions started it immediately). `queue_name` / `queue_partition_key` move it instead. `resume_workflows(workflow_ids, ...)` takes the same options.
 
 ### Fork
 
@@ -85,7 +85,7 @@ new_handle = DBOS.fork_workflow(
 )
 ```
 
-The fork runs on the original workflow's queue and partition unless you pass `queue_name` / `queue_partition_key`.
+Since 3.6, the fork runs on the original workflow's queue and partition unless you pass `queue_name` / `queue_partition_key`.
 
 ### Rewind
 
@@ -123,6 +123,6 @@ Each workflow is tagged with the executor ID of the process running it, and a la
 handles = DBOS.recover_workflows(["executor-1"])  # or await DBOS.recover_workflows_async([...])
 ```
 
-Each recovered workflow is re-enqueued and resumes from its last completed step on an executor running its application version. Only this application's workflows are recovered, and calling it twice is safe. Not callable from a workflow or step. Requires DBOS Python 3.6 or later.
+Each recovered workflow is re-enqueued and resumes from its last completed step on an executor running its application version. Only this application's workflows are recovered, and calling it twice is safe. Not callable from a workflow or step. Requires DBOS Python 3.6+.
 
 Reference: [Workflow Management](https://docs.dbos.dev/python/tutorials/workflow-management)

@@ -28,16 +28,16 @@ const handle = await DBOS.resumeWorkflow<string>(workflowID);
 const result = await handle.getResult();
 ```
 
-Cancellation sets the workflow status to `CANCELLED` (the workflow keeps its queue, so a later resume re-enqueues it there) and preempts execution at the beginning of the next step. A step already running is not interrupted, but it can stop early by passing `DBOS.stepStatus.cancelSignal` to APIs like `fetch` (see `step-timeouts.md`). Child workflows are not cancelled by default; pass `{ cancelChildren: true }` to also recursively cancel all child workflows:
+Cancellation sets the workflow status to `CANCELLED` (since 5.6 the workflow keeps its queue assignment, so a later resume re-enqueues it there) and preempts execution at the beginning of the next step. A step already running is not interrupted, but it can stop early by passing `DBOS.stepStatus.cancelSignal` to APIs like `fetch` (see `step-timeouts.md`). Child workflows are not cancelled by default; pass `{ cancelChildren: true }` to also recursively cancel all child workflows:
 
 ```typescript
 // cancelWorkflow(workflowID, options?: { cancelChildren?: boolean }) — defaults to false
 await DBOS.cancelWorkflow(workflowID, { cancelChildren: true });
 ```
 
-The same `options?: { cancelChildren?: boolean }` is available on `cancelWorkflows(workflowIDs, options?)`. A workflow can't cancel, resume, or delete itself.
+The same `options?: { cancelChildren?: boolean }` is available on `cancelWorkflows(workflowIDs, options?)`.
 
-Resume restarts a workflow from its last completed step. Use this for workflows that are cancelled or have exceeded their maximum recovery attempts. Resuming re-enqueues the workflow on its own queue (an internal queue if it had none), so that queue's limits apply; it does not bypass the queue. Pass `{ queueName, queuePartitionKey }` to move it to another queue or partition:
+Resume restarts a workflow from its last completed step. Use this for workflows that are cancelled or have exceeded their maximum recovery attempts. Since 5.6, resuming re-enqueues the workflow on its own queue (an internal queue if it had none), so that queue's limits apply; it does not bypass the queue (earlier versions started it immediately). Pass `{ queueName, queuePartitionKey }` (5.6+) to move it to another queue or partition:
 
 ```typescript
 const handle = await DBOS.resumeWorkflow<string>(workflowID, {
@@ -103,6 +103,6 @@ Each workflow is tagged with the executor ID of the process running it, and a la
 const handles = await DBOS.recoverWorkflows(["executor-1"]);
 ```
 
-Each recovered workflow is re-enqueued and resumes from its last completed step on an executor running its application version. Only this application's workflows are recovered, and calling it twice is safe. Throws if called from a workflow or step. Requires DBOS TypeScript 5.6 or later.
+Each recovered workflow is re-enqueued and resumes from its last completed step on an executor running its application version. Only this application's workflows are recovered, and calling it twice is safe. Throws if called from a workflow or step. Requires DBOS TypeScript 5.6+.
 
 Reference: [Workflow Management](https://docs.dbos.dev/typescript/tutorials/workflow-management)

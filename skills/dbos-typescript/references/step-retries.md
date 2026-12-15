@@ -59,7 +59,7 @@ Retry parameters:
 - `maxAttempts`: Maximum number of attempts, including the first (default: `3`)
 - `intervalSeconds`: Initial delay between retries in seconds (default: `1`)
 - `backoffRate`: Multiplier for exponential backoff (default: `2`)
-- `maxIntervalSeconds`: Cap on the delay between retries (default: `3600`, one hour). `0` retries without waiting
+- `maxIntervalSeconds` (5.8+): Cap on the delay between retries (default: `3600`, one hour; earlier versions use a fixed one-hour cap). `0` retries without waiting
 - `shouldRetry`: Optional predicate for selective retries (see below)
 - `durableRetries`: Checkpoint every attempt so a recovered workflow resumes the step from its latest attempt (default: `false`, see below)
 - `timeoutMS`: Per-attempt timeout; if `retriesAllowed` is `true`, a timed-out attempt is retried like any other failure (see `step-timeouts.md`)
@@ -158,6 +158,6 @@ const chargeCard = DBOS.registerStep(
 - Requires `retriesAllowed: true`. Works with `runStep`, `registerStep`, and `@DBOS.step`, but not with a step reservation (a reservation holds a single step ID)
 - Every error the step throws must be serializable; otherwise the step fails immediately with `DBOSUnserializableStepError`
 - The step uses `2 * maxAttempts - 1` step IDs whether or not it needs every attempt. `DBOS.listWorkflowSteps` shows each failed attempt with its error, followed by a `DBOS.sleep` step for the wait
-- Requires DBOS TypeScript 5.8 or later
+- Requires DBOS TypeScript 5.8+
 
 Reference: [Configurable Retries](https://docs.dbos.dev/typescript/tutorials/step-tutorial#configurable-retries)

@@ -60,12 +60,12 @@ if __name__ == "__main__":
     print(example_fetcher.fetch_workflow())
 ```
 
-Requirements:
+Requirements for instance-method workflows:
 - Class must be decorated with `@DBOS.dbos_class()`
 - Class must inherit from `DBOSConfiguredInstance`
 - `config_name` must be unique and passed to `super().__init__()`
 - All instances must be created before `DBOS.launch()`
 
-Steps can be added to any class without these requirements. Workflows on configured instances can't be scheduled; they can be debounced by passing the instance as the first argument of `debounce` (see [pattern-debouncing](pattern-debouncing.md)), and enqueued from a client with `class_name` and `instance_name` (see [client-enqueue](client-enqueue.md)).
+Steps can be added to any class without these requirements. Workflows on configured instances can't be scheduled; they can be debounced (3.8+) by passing the instance as the first argument of `debounce` (see [pattern-debouncing](pattern-debouncing.md)), and enqueued from a client with `class_name` and `instance_name` (see [client-enqueue](client-enqueue.md)).
 
 Reference: [Workflows in Classes](https://docs.dbos.dev/python/tutorials/workflow-tutorial#workflows-in-classes)

@@ -7,7 +7,7 @@ tags: durable object, DurableObject, durableObject, registerDurableObject, agent
 
 ## Use Durable Objects for Stateful Entities Like AI Agents
 
-A durable object is a long-lived, addressable entity such as an AI agent, chat session, or shopping cart. Its **state** is a set of key-value pairs stored in Postgres, and its **methods** are durable workflows (callable, startable, enqueueable, schedulable, and debounceable like any other workflow). Each instance is addressed by its **object name** (the type) and **object ID** (the instance). Instances are never created or destroyed explicitly: one exists as soon as you call a method or write its state. Requires DBOS TypeScript 5.8 or later.
+A durable object is a long-lived, addressable entity such as an AI agent, chat session, or shopping cart. Its **state** is a set of key-value pairs stored in Postgres, and its **methods** are durable workflows (callable, startable, enqueueable, schedulable, and debounceable like any other workflow). Each instance is addressed by its **object name** (the type) and **object ID** (the instance). Instances are never created or destroyed explicitly: one exists as soon as you call a method or write its state. Requires DBOS TypeScript 5.8+.
 
 **Incorrect (state in a module-level Map, lost on crash and not shared across processes):**
 
@@ -136,10 +136,13 @@ Workflows on one instance then run one at a time and in order, while different i
 - Schedule: pass the method as `workflowFn` and the reference as `object` (see `pattern-scheduled.md`):
 
 ```typescript
+// In the Agent class:
+//   @DBOS.workflow()
+//   async onTick(scheduledTime: Date, context: unknown): Promise<void> { ... }
 const agent = Agent.ref("user-42");
 await DBOS.createSchedule({
   scheduleName: "agent-user-42-tick",
-  workflowFn: Agent.prototype.onTick, // onTick(scheduledAt: Date, context: unknown)
+  workflowFn: Agent.prototype.onTick,
   object: agent,
   schedule: "*/5 * * * *",
   options: { queueName: "agent_mailbox", queuePartitionKey: agent.objectID },

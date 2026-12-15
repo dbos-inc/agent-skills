@@ -135,7 +135,7 @@ The same package provides the Enterprise Extensions feature auto-upgrade (`autoU
 
 ## Shutting Down and Draining
 
-`DBOS.shutdown()` stops background processing (queue dispatch, schedules, event receivers) and closes database connections. It doesn't wait for running workflows unless you pass `workflowCompletionTimeoutMS`. Workflows still running afterward likely can't continue, and errors they raise are not persisted; with long-running workflows, exit the process shortly after `shutdown` and they recover from their last completed step. In tests, `DBOS.shutdown({ deregister: true })` clears registrations; then `DBOS.setConfig` and `DBOS.launch` again.
+`DBOS.shutdown()` stops background processing (queue dispatch, schedules, event receivers) and closes database connections. It doesn't wait for running workflows unless you pass `workflowCompletionTimeoutMS`. Workflows still running afterward likely can't continue, and errors they raise are not persisted; with long-running workflows, exit the process shortly after `shutdown` and they recover from their last completed step. In tests, `DBOS.shutdown({ deregister: true })` clears in-process registrations (functions, instances, data sources, event receivers); re-register them, then call `DBOS.setConfig` and `DBOS.launch` again. Queues and schedules in the system database are unaffected.
 
 To stop pulling new work into a process without shutting down (for example, before a deploy), call `await DBOS.deactivateEventReceivers()` (5.5+): it stops queue dispatch and event receivers, while running workflows continue and schedules keep firing for other processes. Restart with `await DBOS.initEventReceivers()`. Neither may be called from a workflow.
 

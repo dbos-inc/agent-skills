@@ -54,7 +54,7 @@ Constructor parameters:
 
 ### Using a Client from Workflow Code
 
-A DBOS application can use a `DBOSClient` to call another DBOS application from its own workflows. Called from workflow code, each client method runs as a checkpointed step of the calling workflow, so a recovered workflow gets the recorded result instead of calling again:
+A DBOS application can use a `DBOSClient` to call another DBOS application from its own workflows. Since 3.6, called from workflow code, each client method runs as a checkpointed step of the calling workflow, so a recovered workflow gets the recorded result instead of calling again:
 
 - A workflow the client enqueues is recorded as a **child** of the calling workflow; without an explicit ID it gets `<application>:<parent workflow ID>-<step ID>`, so apps using the same workflow IDs don't collide
 - `send` / `send_bulk` without an `idempotency_key` get one derived from the calling workflow and step, so the message is delivered exactly once
@@ -77,7 +77,7 @@ def checkout(cart_id: str):
 
 ### Connecting Through Conductor
 
-With the Enterprise Extensions (`pip install "dbos[enterprise]"`), a client can reach the application through DBOS Conductor instead of its system database: useful when the client runs outside your network or shouldn't hold database credentials.
+With the Enterprise Extensions (`pip install "dbos[enterprise]"`, 3.8+), a client can reach the application through DBOS Conductor instead of its system database: useful when the client runs outside your network or shouldn't hold database credentials.
 
 ```python
 client = DBOSClient(
@@ -92,7 +92,7 @@ print(handle.get_result())
 - The application must be connected to Conductor with at least one executor running a DBOS version that supports Conductor clients, and the API key needs `application.read` and `application.write` permissions on it
 - Cannot be combined with `system_database_url`, `system_database_engine`, `use_listen_notify`, `sharding`, `external_stores`, or `workflow_archive`; `retry_connection_errors` has no effect and `lazy` applies to the Conductor connection
 - Supported (with `_async` versions): `enqueue`, `retrieve_workflow`, `wait_first` and their handles' `get_result` / `get_status`; `send`, `send_bulk`, `get_event`; `list_workflows`, `list_queued_workflows`, `list_workflow_steps`; `cancel_workflow`, `resume_workflow`, `delete_workflow` (and plurals), `fork_workflow`, `rewind_workflow`, `set_workflow_delay`, `update_workflow_attributes`; `check_connection`, `destroy`. Other methods (such as streams, schedules, queues, and version management) are not supported through Conductor
-- If the application runs in Conductor metadata-only mode, the client can't read inputs, outputs, or errors, so `get_result` fails
+- If the application runs in Conductor metadata-only mode, the client can't read inputs, outputs, errors, or events, so `get_result` fails
 - A refused or unrelayable request (for example, no executor connected) raises `ConductorRequestError` (from `dbos_enterprise.conductor.client`, a `DBOSException`) with `code` and `retriable` attributes. The client never retries itself
 
 **Upgrading:** A DBOS 2.x client cannot read the inputs or results of workflows created by DBOS 3.0. Upgrade applications that use `DBOSClient` together with your DBOS processes (see [advanced-upgrading-v3](advanced-upgrading-v3.md)).
@@ -114,7 +114,7 @@ DBOSClient mirrors the DBOS API for workflow interaction:
 | `client.list_workflow_steps()` | `DBOS.list_workflow_steps()` |
 | `client.cancel_workflow()` / `cancel_workflows()` | `DBOS.cancel_workflow()` / `cancel_workflows()` |
 | `client.resume_workflow()` / `resume_workflows()` | `DBOS.resume_workflow()` / `resume_workflows()` |
-| `client.retrieve_workflow()` | `DBOS.retrieve_workflow()`; `existing_workflow=False` returns a handle without checking the workflow exists (its `get_result` waits for it to be created and complete) |
+| `client.retrieve_workflow()` | `DBOS.retrieve_workflow()`; `existing_workflow=False` (3.8+) returns a handle without checking the workflow exists (its `get_result` waits for it to be created and complete) |
 | `client.fork_workflow()` | `DBOS.fork_workflow()` |
 | `client.rewind_workflow()` | `DBOS.rewind_workflow()` (does not delete datasource checkpoints; use `DBOS.rewind_workflow` for workflows using datasources) |
 | `client.update_workflow_attributes()` | `DBOS.update_workflow_attributes()` |

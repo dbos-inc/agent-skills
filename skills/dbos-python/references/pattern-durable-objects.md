@@ -7,7 +7,7 @@ tags: durable object, DurableObject, durable_object, agent, ai agent, state, ses
 
 ## Use Durable Objects for Stateful Entities Like AI Agents
 
-A durable object is a long-lived, addressable entity such as an AI agent, chat session, or shopping cart. Its **state** is a set of key-value pairs stored in Postgres, and its **methods** are durable workflows (callable, startable, enqueueable, schedulable, and debounceable like any other workflow). Each instance is addressed by its **object name** (the type) and **object ID** (the instance). Instances are never created or destroyed explicitly: one exists as soon as you call a method or write its state. Requires DBOS Python 3.8 or later.
+A durable object is a long-lived, addressable entity such as an AI agent, chat session, or shopping cart. Its **state** is a set of key-value pairs stored in Postgres, and its **methods** are durable workflows (callable, startable, enqueueable, schedulable, and debounceable like any other workflow). Each instance is addressed by its **object name** (the type) and **object ID** (the instance). Instances are never created or destroyed explicitly: one exists as soon as you call a method or write its state. Requires DBOS Python 3.8+.
 
 **Incorrect (state in memory or a global dict, lost on crash and not shared across processes):**
 
@@ -115,7 +115,7 @@ Workflows on one instance then run one at a time and in order, while different i
 
 ### Scheduling, Debouncing, and Listing
 
-- Schedule: pass the method of a reference, such as `workflow_fn=agent.on_tick`, to `DBOS.create_schedule`, with `queue_name="agent_mailbox", queue_partition_key=agent.object_id` to run in the mailbox (see [pattern-scheduled](pattern-scheduled.md))
+- Schedule: pass the method of a reference, such as `workflow_fn=agent.on_tick` for a workflow `on_tick(self, scheduled_time, context)`, to `DBOS.create_schedule`, with `queue_name="agent_mailbox", queue_partition_key=agent.object_id` to run in the mailbox (see [pattern-scheduled](pattern-scheduled.md))
 - Debounce: `Debouncer.create(Agent.on_message, ...)`, then pass the reference as the first argument of each `debounce` call (see [pattern-debouncing](pattern-debouncing.md))
 - List an object's workflows: `DBOS.list_workflows(object_name="Agent", object_id="user-42")` (also on `list_queued_workflows` and the client). `WorkflowStatus` records `object_name` and `object_id`
 

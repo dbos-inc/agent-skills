@@ -97,9 +97,17 @@ On a [partitioned queue](queue-partitioning.md), also pass `queuePartitionKey`; 
 
 ### Scheduling a Durable Object Method
 
-Pass the method as `workflowFn` and the reference as `object` (also a field of `applySchedules` entries). The method takes the usual `scheduledAt` and `context` arguments. To run the scheduled workflows in the object's mailbox, pass the mailbox queue and the object ID as the partition key (see `pattern-durable-objects.md`):
+Pass the method as `workflowFn` and the reference as `object` (5.8+; also a field of `applySchedules` entries). The method takes the usual `scheduledTime` and `context` arguments. To run the scheduled workflows in the object's mailbox, pass the mailbox queue and the object ID as the partition key (see `pattern-durable-objects.md`):
 
 ```typescript
+@DBOS.durableObject("Agent")
+class Agent extends DurableObject {
+  @DBOS.workflow()
+  async onTick(scheduledTime: Date, context: unknown): Promise<void> {
+    // ...
+  }
+}
+
 const agent = Agent.ref("user-42");
 await DBOS.createSchedule({
   scheduleName: "agent-user-42-tick",

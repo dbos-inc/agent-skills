@@ -67,7 +67,7 @@ const client = await DBOSClient.create({
 
 ### Calling Another Application from a Workflow
 
-A workflow can also call another application through a `DBOSClient` (named for that application). Each client call from workflow code is a checkpointed step, enqueued workflows become children of the caller, and messages sent without an idempotency key get one derived from the calling step (see `client-setup.md`). Durable object state is scoped per application: applications using the same object name and ID each see their own state. Each application archives only workflows it owns; unowned workflows are never archived.
+A workflow can also call another application through a `DBOSClient` (named for that application). Since 5.8, each client call from workflow code is a checkpointed step, enqueued workflows become children of the caller, and messages sent without an idempotency key get one derived from the calling step (see `client-setup.md`). Durable object state is scoped per application: applications using the same object name and ID each see their own state. Each application archives only workflows it owns; unowned workflows are never archived.
 
 ### Renaming an Application
 

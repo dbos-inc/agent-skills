@@ -38,7 +38,7 @@ Retry parameters:
 - `max_attempts`: Maximum number of attempts, **including the first** (default: `3`)
 - `interval_seconds`: Initial delay between retries (default: `1.0`)
 - `backoff_rate`: Multiplier for exponential backoff (default: `2.0`)
-- `max_interval_seconds`: Cap on the delay between retries (default: `3600`, one hour). `0` retries without waiting
+- `max_interval_seconds` (3.8+): Cap on the delay between retries (default: `3600`, one hour; earlier versions use a fixed one-hour cap). `0` retries without waiting
 - `should_retry`: Optional predicate for selective retries (see below)
 - `durable_retries`: Checkpoint every attempt so a recovered workflow resumes the step from its latest attempt (default: `False`, see below)
 
@@ -119,7 +119,7 @@ def charge_card(order_id: str) -> str:
 - Requires `retries_allowed=True`. Works in the decorator and in `DBOS.run_step`, but not with a step reservation (a reservation holds a single step ID)
 - Every exception the step raises must be serializable; otherwise the step fails immediately with `DBOSUnserializableStepError`
 - The step uses `2 * max_attempts - 1` step IDs whether or not it needs every attempt. `DBOS.list_workflow_steps` shows each failed attempt with its exception, followed by a `DBOS.sleep` step for the wait
-- Requires DBOS Python 3.8 or later
+- Requires DBOS Python 3.8+
 
 ### Step Timeouts (Async Steps Only)
 

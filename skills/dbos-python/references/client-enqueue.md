@@ -52,7 +52,7 @@ options: EnqueueOptions = {
     "workflow_id": "custom-id-123",
     "workflow_id_reuse_policy": "reject",   # or "return-existing" (default)
     "workflow_timeout": 300,
-    "deduplication_id": "user-123",         # unique across all partitions of a partitioned queue
+    "deduplication_id": "user-123",         # on a partitioned queue: 3.8+, unique across partitions
     "duplication_policy": "return-existing", # singleton: attach to the existing workflow
     "priority": 1,
     "delay_seconds": 60,                    # Delay before becoming eligible

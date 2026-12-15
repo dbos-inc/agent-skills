@@ -62,14 +62,14 @@ try {
   const q = await client.retrieveQueue("email");
   await client.deleteQueue("email");
 
-  // Wait for a workflow's result by ID, with an optional timeout (null if it times out)
+  // Wait for a workflow's result by ID, with an optional timeout (null if it times out) (5.8+)
   const value = await client.getResult<string>(workflowID, { timeoutSeconds: 60 });
 
   // Wait for first of multiple workflows, or for all of them
   const first = await client.waitFirst(handles);
   const all = await client.waitAll(handles);
 
-  // Replace (or with merge: true, merge into) a workflow's custom attributes
+  // Replace (or with merge: true, merge into) a workflow's custom attributes (5.8+)
   await client.updateWorkflowAttributes(workflowID, { phase: "review" }, { merge: true });
 } finally {
   await client.destroy();
@@ -90,17 +90,17 @@ Constructor options:
 - `sharding`, `externalStores`, `workflowArchive`: match the application's sharding, external stores (see `enterprise-external-storage.md`), and workflow archive (see `enterprise-archiving.md`); Enterprise Extensions
 - `conductorKey`, `conductorURL`, `lazy`: connect through Conductor instead of the system database (see below)
 
-`create` doesn't check the system database connection; call `await client.checkConnection()` at startup to verify it.
+`create` doesn't check the system database connection; call `await client.checkConnection()` (5.8+) at startup to verify it.
 
 ### Using a Client from Workflow Code
 
-A DBOS application can use a `DBOSClient` to call another DBOS application from its own workflows. Called from workflow code, each client method runs as a checkpointed step named `DBOSClient.<method>`, so a recovered workflow gets the recorded result instead of calling again:
+A DBOS application can use a `DBOSClient` to call another DBOS application from its own workflows. Since 5.8, called from workflow code, each client method runs as a checkpointed step named `DBOSClient.<method>`, so a recovered workflow gets the recorded result instead of calling again:
 
 - A workflow the client enqueues is recorded as a **child** of the calling workflow; without an explicit ID it gets `<application>:<parent workflow ID>-<step ID>`, so apps using the same workflow IDs don't collide
 - `send` without an idempotency key gets one derived from the calling workflow and step, so the message is delivered exactly once
 - `readStream` checkpoints each value read
 - `retrieveWorkflow` is not a step (it only builds a handle), but the handle's `getStatus` and `getResult` are
-- `checkConnection` may be called from a step or outside a workflow, but not from workflow code
+- `checkConnection`, `loadExternalObject`, `enqueueInTransaction`, `enqueuePortableInTransaction`, `sendInTransaction`, `triggerSchedule`, and `backfillSchedule` may be called from a step or outside a workflow, but not from workflow code
 
 ```typescript
 const orders = await DBOSClient.create({
@@ -118,7 +118,7 @@ const checkout = DBOS.registerWorkflow(checkoutFn);
 
 ### Connecting Through Conductor
 
-With the Enterprise Extensions (`npm install @dbos-inc/dbos-enterprise`), a client can reach the application through DBOS Conductor instead of its system database: useful when the client runs outside your network or shouldn't hold database credentials.
+With the Enterprise Extensions (`npm install @dbos-inc/dbos-enterprise`, 5.8+), a client can reach the application through DBOS Conductor instead of its system database: useful when the client runs outside your network or shouldn't hold database credentials.
 
 ```typescript
 const client = await DBOSClient.create({
@@ -133,7 +133,7 @@ console.log(await handle.getResult());
 - The application must be connected to Conductor with at least one executor running a DBOS version that supports Conductor clients, and the API key needs `application.read` and `application.write` permissions on it
 - Only `applicationName`, `conductorURL`, `lazy` (connect on first use instead of in `create`), `serializer`, and `logger` can be combined with `conductorKey`
 - Supported: `enqueue`, `enqueuePortable`, `retrieveWorkflow`, `waitFirst`, `waitAll` and their handles' `getStatus` / `getResult`; `getResult` (no timeout or deadline), `send`, `getEvent`; `getWorkflow`, `listWorkflows`, `listQueuedWorkflows`, `listWorkflowSteps`; `cancelWorkflow`, `resumeWorkflow`, `deleteWorkflow` (and plurals), `forkWorkflow`, `rewindWorkflow`, `setWorkflowDelay`, `updateWorkflowAttributes`; `checkConnection`, `destroy`. Other methods (such as streams, schedules, queues, and version management) are not supported through Conductor
-- If the application runs in Conductor metadata-only mode, the client can't read inputs, outputs, or errors, so getting a result fails
+- If the application runs in Conductor metadata-only mode, the client can't read inputs, outputs, errors, or events, so getting a result fails
 - A refused or unrelayable request (for example, no executor connected) throws `ConductorRequestError` (exported by `@dbos-inc/dbos-enterprise`, a `DBOSError`) with `code` and `retriable` properties. The client never retries itself
 
 ### Other Client Methods

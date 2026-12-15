@@ -134,7 +134,7 @@ Workflows started by a schedule are tagged with the schedule name; find them wit
 
 - `ENQUEUED`: durably recorded on a queue, awaiting dequeue
 - `DELAYED`: enqueued with `delaySeconds`; transitions to `ENQUEUED` when the delay expires
-- `SUSPENDED`: waiting in a suspended sleep, `recv`, or `getResult` (see `enterprise-suspend.md`); returns to its queue when the wait ends
+- `SUSPENDED`: waiting in a suspended sleep, `recv`, `getResult`, or `waitFirst` (see `enterprise-suspend.md`); returns to its queue when the wait ends
 - `PENDING`: actively executing (or about to)
 - `SUCCESS` / `ERROR`: terminal
 - `CANCELLED`: cancelled via `cancelWorkflow` (or timed out)

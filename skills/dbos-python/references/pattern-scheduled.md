@@ -91,9 +91,15 @@ On a [partitioned queue](queue-partitioning.md), also pass `queue_partition_key`
 
 ### Scheduling a Durable Object Method
 
-Pass the method of a reference as `workflow_fn`; it takes the usual `scheduled_at` and `context` arguments. To run the scheduled workflows in the object's mailbox, pass the mailbox queue and the object ID as the partition key (see [pattern-durable-objects](pattern-durable-objects.md)):
+Pass the method of a reference as `workflow_fn` (3.8+); the method takes the usual `scheduled_time` and `context` arguments. To run the scheduled workflows in the object's mailbox, pass the mailbox queue and the object ID as the partition key (see [pattern-durable-objects](pattern-durable-objects.md)):
 
 ```python
+@DBOS.durable_object("Agent")
+class Agent(DurableObject):
+    @DBOS.workflow()
+    def on_tick(self, scheduled_time: datetime, context: Any) -> None:
+        ...
+
 agent = Agent.ref("user-42")
 DBOS.create_schedule(
     schedule_name="agent-user-42-tick",

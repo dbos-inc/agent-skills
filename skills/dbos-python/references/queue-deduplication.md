@@ -42,7 +42,7 @@ Deduplication behavior:
 - If a workflow with the same deduplication ID is `DELAYED`, `ENQUEUED`, `SUSPENDED`, or `PENDING`, new enqueue raises `DBOSQueueDeduplicatedError`
 - Once the workflow completes, a new workflow with the same ID can be enqueued
 - Deduplication is per-queue (same ID can exist in different queues)
-- On a partitioned queue, deduplication IDs are unique across all partitions
+- On a partitioned queue (3.8+), deduplication IDs are unique across all partitions; earlier versions don't support deduplication there
 - Not supported on a sharded system database
 
 Use cases:

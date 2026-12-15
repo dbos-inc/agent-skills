@@ -114,7 +114,8 @@ class Agent(DurableObject):
         self.state.set("history", history + [text])
         return text
 
-Agent.ref("user-42").on_message("hello")
+# After DBOS.launch():
+# Agent.ref("user-42").on_message("hello")
 ```
 
 To process one message at a time per object, enqueue on a partitioned queue keyed by object ID. See `references/pattern-durable-objects.md`.
@@ -145,7 +146,7 @@ config: DBOSConfig = {
 - Do NOT create/update global variables from workflows or steps
 - In `async def` code, use the `_async` variants of DBOS methods (`await DBOS.start_workflow_async(...)`, `send_async`, `recv_async`, `sleep_async`, `register_queue_async`, ...): many synchronous DBOS methods (such as `DBOS.sleep`, `DBOS.recv`, `DBOS.send`, `DBOS.set_event`, `DBOS.get_event`, and `DBOS.register_queue`) raise `RuntimeError` when called while an event loop is running
 - Register queues and create schedules AFTER `DBOS.launch()`; create datasources BEFORE it
-- Cancelling a workflow keeps it on its queue, and resuming re-enqueues it there: `resume_workflow` does not bypass queue limits (see `references/workflow-control.md`)
+- Since 3.6, `resume_workflow` re-enqueues a workflow on its own queue (a cancelled workflow keeps its queue assignment), so it does not bypass queue limits (see `references/workflow-control.md`)
 - DBOS Enterprise Extensions features require `pip install "dbos[enterprise]"`: connecting to Conductor (`conductor_key`, or deploying to DBOS Cloud), auto-upgrade (`auto_upgrade`), suspending workflows (`suspend_mode`), external storage (`external_stores`), workflow archiving (`workflow_archive`, plus `"dbos-enterprise[archive]"`), and sharding (`sharding`, DBOS Enterprise plan only). They are entitled by the `conductor_key` in production; `transact_enterprise_key` is for development and testing only. Retention policies are set in the DBOS Console, not in code. See `references/enterprise-overview.md`
 - Do NOT set `enable_patching` (deprecated in 3.4): `DBOS.patch` and `DBOS.deprecate_patch` work without it. To let patched code recover older workflows, pin `application_version` or use auto-upgrade (see `references/advanced-patching.md`)
 

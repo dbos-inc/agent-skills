@@ -55,7 +55,7 @@ Key behaviors:
 
 ### Debouncing Instance Methods
 
-To debounce a method of a `ConfiguredInstance` or a durable object, pass the method itself as `workflow` and the instance or durable object reference as `target`. Each debouncer debounces the method on one instance:
+To debounce a method of a `ConfiguredInstance` or a durable object (5.8+; earlier versions can't debounce instance methods), pass the method itself as `workflow` and the instance or durable object reference as `target`. Each debouncer debounces the method on one instance:
 
 ```typescript
 import { Debouncer } from "@dbos-inc/dbos-sdk";

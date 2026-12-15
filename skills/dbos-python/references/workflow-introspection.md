@@ -104,7 +104,7 @@ On Postgres, listing queries are subject to `observability_query_timeout_sec` (d
 
 - `ENQUEUED`: durably recorded on a queue, awaiting dequeue
 - `DELAYED`: enqueued with a `delay_seconds`; transitions to `ENQUEUED` when the delay expires
-- `SUSPENDED`: waiting in a suspended sleep, `recv`, or `get_result` (see [enterprise-suspend](enterprise-suspend.md)); returns to its queue when the wait ends
+- `SUSPENDED`: waiting in a suspended sleep, `recv`, `get_result`, or `wait_first` (see [enterprise-suspend](enterprise-suspend.md)); returns to its queue when the wait ends
 - `PENDING`: actively executing (or about to)
 - `SUCCESS` / `ERROR`: terminal
 - `CANCELLED`: cancelled via `cancel_workflow` (or timed out)
