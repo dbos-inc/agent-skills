@@ -4,7 +4,7 @@
 
 ## Overview
 
-DBOS TypeScript SDK for building reliable, fault-tolerant applications with durable workflows. Use this skill when starting a new DBOS application, writing TypeScript code with DBOS, creating workflows and steps, using queues, using DBOSClient from external applications, using DBOS Enterprise Extensions (suspending workflows, external storage for large objects, workflow archiving to Parquet, sharding, retention policies, @dbos-inc/dbos-enterprise), or building applications that need to be resilient to failures.
+DBOS TypeScript SDK for building reliable, fault-tolerant applications with durable workflows. Use this skill when starting a new DBOS application, writing TypeScript code with DBOS, creating workflows and steps, using queues, building stateful entities such as AI agents with durable objects, using DBOSClient from external applications or other DBOS applications (including through Conductor), using DBOS Enterprise Extensions (suspending workflows, external storage for large objects, workflow archiving to Parquet, sharding, retention policies, @dbos-inc/dbos-enterprise), or building applications that need to be resilient to failures.
 
 ## Structure
 
@@ -71,6 +71,7 @@ Reference files are named `{prefix}-{topic}.md` (e.g., `query-missing-indexes.md
 **Pattern** (`pattern-`):
 - `references/pattern-classes.md`
 - `references/pattern-debouncing.md`
+- `references/pattern-durable-objects.md`
 - `references/pattern-idempotency.md`
 - `references/pattern-scheduled.md`
 - `references/pattern-sleep.md`
@@ -104,4 +105,4 @@ Reference files are named `{prefix}-{topic}.md` (e.g., `query-missing-indexes.md
 
 ---
 
-*41 reference files across 10 categories*
+*42 reference files across 10 categories*

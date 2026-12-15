@@ -2,7 +2,7 @@
 title: Use Steps for External Operations
 impact: HIGH
 impactDescription: Steps enable recovery by checkpointing results
-tags: step, external, api, checkpoint
+tags: django, step, external, api, checkpoint
 ---
 
 ## Use Steps for External Operations
@@ -67,6 +67,30 @@ async def long_poll():
 ### Async Step Timeouts
 
 Bound an async step that may hang with `@DBOS.step(timeout_seconds=...)`; see [step-retries](step-retries.md) for timeout and retry semantics.
+
+### Django ORM in Steps
+
+Django closes stale database connections only around requests, but DBOS runs workflows outside requests (background, queues, recovery), so a broken connection would fail every later step on that thread. Call `close_old_connections` around each step that uses the ORM, with a decorator **below** `@DBOS.step()`:
+
+```python
+import functools
+from django.db import close_old_connections
+
+def close_db_connections(func):
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        close_old_connections()
+        try:
+            return func(*args, **kwargs)
+        finally:
+            close_old_connections()
+    return wrapper
+
+@DBOS.step()
+@close_db_connections
+def count_questions():
+    return Question.objects.count()
+```
 
 Calling a step outside a workflow runs it as an ordinary function (no checkpoint, retries, or timeout).
 

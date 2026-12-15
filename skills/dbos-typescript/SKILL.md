@@ -1,12 +1,12 @@
 ---
 name: dbos-typescript
-description: DBOS TypeScript SDK for building reliable, fault-tolerant applications with durable workflows. Use this skill when starting a new DBOS application, writing TypeScript code with DBOS, creating workflows and steps, using queues, using DBOSClient from external applications, using DBOS Enterprise Extensions (suspending workflows, external storage for large objects, workflow archiving to Parquet, sharding, retention policies, @dbos-inc/dbos-enterprise), or building applications that need to be resilient to failures.
+description: DBOS TypeScript SDK for building reliable, fault-tolerant applications with durable workflows. Use this skill when starting a new DBOS application, writing TypeScript code with DBOS, creating workflows and steps, using queues, building stateful entities such as AI agents with durable objects, using DBOSClient from external applications or other DBOS applications (including through Conductor), using DBOS Enterprise Extensions (suspending workflows, external storage for large objects, workflow archiving to Parquet, sharding, retention policies, @dbos-inc/dbos-enterprise), or building applications that need to be resilient to failures.
 license: MIT
 metadata:
   author: dbos
-  version: "2.2.0"
+  version: "2.3.0"
   organization: DBOS
-  date: October 2026
+  date: December 2026
   abstract: Comprehensive guide for building fault-tolerant TypeScript applications with DBOS. Covers workflows, steps, queues, communication patterns, and best practices for durable execution.
 ---
 
@@ -20,10 +20,11 @@ Reference these guidelines when:
 - Starting a new DBOS application
 - Adding DBOS to existing TypeScript code
 - Creating workflows and steps
+- Building stateful entities (AI agents, sessions, carts) with durable objects
 - Using queues for concurrency control
 - Implementing workflow communication (events, messages, streams)
 - Configuring and launching DBOS applications
-- Using DBOSClient from external applications
+- Using DBOSClient from external applications or from another DBOS application's workflows
 - Testing DBOS applications
 - Using DBOS Enterprise Extensions: suspending workflows, external storage, workflow archiving, sharding, retention
 
@@ -103,9 +104,32 @@ async function myWorkflowFn() {
 const myWorkflow = DBOS.registerWorkflow(myWorkflowFn);
 ```
 
+### Stateful Entities: Use Durable Objects
+
+For long-lived, addressable entities such as AI agents or user sessions, use a durable object (5.8+): its methods are workflows and its key-value state lives in Postgres. Don't keep per-entity state in module-level variables or Maps:
+
+```typescript
+import { DBOS, DurableObject } from "@dbos-inc/dbos-sdk";
+
+@DBOS.durableObject("Agent")
+class Agent extends DurableObject {
+  @DBOS.workflow()
+  async onMessage(text: string): Promise<string> {
+    const history = (await this.state.get<string[]>("history")) ?? [];
+    await this.state.set("history", [...history, text]);
+    return text;
+  }
+}
+
+// After DBOS.launch():
+// await Agent.ref("user-42").onMessage("hello");
+```
+
+To process one message at a time per object, enqueue on a partitioned queue keyed by object ID. See `references/pattern-durable-objects.md`.
+
 ### Connecting to Conductor
 
-DBOS applications run without Conductor. Add it when the user asks for it, or for what it provides: workflow recovery across processes, observability, alerting, visualization, managing workflows from a console, or DBOS Transact Enterprise features such as suspending workflows and auto-upgrade. Conductor is either DBOS-hosted (https://console.dbos.dev) or self-hosted on the user's own infrastructure. The choice is the user's: if they haven't made it, ask, describing both neutrally (see `references/lifecycle-config.md`), and don't recommend either. Users who don't want workflow data to leave their infrastructure often self-host.
+DBOS applications run without Conductor. Add it when the user asks for it, or for what it provides: workflow recovery across processes, observability, alerting, visualization, managing workflows from a console, or DBOS Enterprise Extensions features such as suspending workflows and auto-upgrade. Conductor is either DBOS-hosted (https://console.dbos.dev) or self-hosted on the user's own infrastructure. The choice is the user's: if they haven't made it, ask, describing both neutrally (see `references/lifecycle-config.md`), and don't recommend either. Users who don't want workflow data to leave their infrastructure often self-host.
 
 Write the launch options so the same code works with either, leaving the choice to the environment:
 
@@ -127,6 +151,7 @@ await DBOS.launch({
 - Do NOT modify global variables from workflows or steps
 - Register queues (`DBOS.registerQueue`) and create schedules (`DBOS.applySchedules`/`DBOS.createSchedule`) AFTER `DBOS.launch()` - they are stored in the system database
 - Steps are only durable when called from a workflow; outside a workflow they run as plain function calls
+- Since 5.6, `resumeWorkflow` re-enqueues a workflow on its own queue (a cancelled workflow keeps its queue assignment), so it does not bypass queue limits (see `references/workflow-control.md`)
 - DBOS Enterprise Extensions features require installing `@dbos-inc/dbos-enterprise` at the same minor version as `@dbos-inc/dbos-sdk`: connecting to Conductor (`conductorKey`, or deploying to DBOS Cloud), auto-upgrade (`autoUpgrade`), suspending workflows (`suspendMode`), external storage (`externalStores`), workflow archiving (`workflowArchive`), and sharding (`sharding`, DBOS Enterprise plan only). They are entitled by the `conductorKey` passed to `DBOS.launch` in production; `transactEnterpriseKey` is for development and testing only. Retention policies are set in the DBOS Console, not in code. See `references/enterprise-overview.md`
 - Do NOT set `enablePatching` (deprecated in 5.4): `DBOS.patch()` and `DBOS.deprecatePatch()` work without it. To let patched code recover older workflows, pin `applicationVersion` or use auto-upgrade (see `references/advanced-patching.md`)
 
@@ -137,6 +162,7 @@ Read individual rule files for detailed explanations and examples:
 ```
 references/lifecycle-config.md
 references/workflow-determinism.md
+references/pattern-durable-objects.md
 references/queue-concurrency.md
 references/advanced-upgrading.md
 references/advanced-shared-database.md

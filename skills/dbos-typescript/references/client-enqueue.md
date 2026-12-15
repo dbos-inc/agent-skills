@@ -71,9 +71,10 @@ const result = await handle.getResult(); // type: string
 - `queueName` (required): Name of the queue
 - `workflowClassName`: Class name if the workflow is a class method
 - `workflowConfigName`: Instance name if using `ConfiguredInstance`
+- `objectName` / `objectID`: Durable object type and instance to run the method on (give both; can't be combined with `workflowClassName` / `workflowConfigName`; see `pattern-durable-objects.md`)
 - `workflowID`: Custom workflow ID
 - `workflowTimeoutMS`: Timeout in milliseconds
-- `deduplicationID`: Prevent duplicate enqueues
+- `deduplicationID`: Prevent duplicate enqueues (unique across all partitions of a partitioned queue)
 - `priority`: Queue priority (lower = higher priority)
 - `delaySeconds`: Delay before becoming eligible for execution
 - `queuePartitionKey`: Partition key for partitioned queues
@@ -81,6 +82,25 @@ const result = await handle.getResult(); // type: string
 - `duplicationPolicy`: How to handle a `deduplicationID` collision. `'reject'` (default) throws `DBOSQueueDuplicatedError`; `'return-existing'` attaches to the existing workflow and returns its handle (singleton pattern — requires `deduplicationID`)
 - `applicationName`: Application that owns and runs the workflow (defaults to the client's `applicationName`)
 - `serializationType`: Serialization strategy for workflow arguments (`"portable"` for cross-language interop, otherwise the configured serializer is used)
+- `attributes`, `authenticatedUser`, `authenticatedRoles`, `shardKey`
+
+Since 5.8, called from workflow code, `enqueue` is a checkpointed step and the enqueued workflow becomes a child of the caller (see `client-setup.md`).
+
+**Durable object example:**
+
+```typescript
+// Enqueue onMessage on the Agent durable object with object ID user-42, in its mailbox partition
+const handle = await client.enqueue(
+  {
+    workflowName: "onMessage",
+    objectName: "Agent",
+    objectID: "user-42",
+    queueName: "agent_mailbox",
+    queuePartitionKey: "user-42",
+  },
+  "hello",
+);
+```
 
 **Singleton workflow example (`return-existing`):**
 

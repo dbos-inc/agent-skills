@@ -2,7 +2,7 @@
 title: Cancel, Resume, Fork, and Rewind Workflows
 impact: MEDIUM
 impactDescription: Control running workflows and recover from failures
-tags: workflow, cancel, resume, fork, rewind, control
+tags: workflow, cancel, resume, fork, rewind, recover, control, recover_workflows
 ---
 
 ## Cancel, Resume, Fork, and Rewind Workflows
@@ -34,7 +34,7 @@ cleanup_resources()
 
 ### Cancel
 
-Stop a workflow and remove it from its queue:
+Stop a workflow (its status becomes `CANCELLED`; since 3.6 it keeps its queue assignment, so a later resume re-enqueues it there):
 
 ```python
 DBOS.cancel_workflow(workflow_id)  # Cancels this workflow only, NOT its children
@@ -47,18 +47,22 @@ By default `cancel_workflow` cancels only the named workflow. Pass `cancel_child
 
 Cancellation interrupts the workflow at the **beginning of its next step**; a step that is already executing runs to completion first. To cancel an executing async step immediately, mark it [`preemptible`](step-basics.md) (`@DBOS.step(preemptible=True)`).
 
+A workflow can't cancel, resume, or delete itself.
+
 ### Resume
 
 Restart a stopped workflow from its last completed step:
 
 ```python
-# Resume a cancelled or failed workflow
+# Resume a cancelled workflow, or one that exceeded its max recovery attempts
 handle = DBOS.resume_workflow(workflow_id)
 result = handle.get_result()
 
-# Can also bypass queue for an enqueued workflow
-handle = DBOS.resume_workflow(enqueued_workflow_id)
+# Move it to another queue (or partition) while resuming
+handle = DBOS.resume_workflow(workflow_id, queue_name="retry_queue", queue_partition_key="user-42")
 ```
+
+Since 3.6, resuming re-enqueues the workflow on its own queue (an internal queue if it had none), so that queue's limits apply; it does not bypass the queue (earlier versions started it immediately). `queue_name` / `queue_partition_key` move it instead. `resume_workflows(workflow_ids, ...)` takes the same options.
 
 ### Fork
 
@@ -80,6 +84,8 @@ new_handle = DBOS.fork_workflow(
     application_version="2.0.0"
 )
 ```
+
+Since 3.6, the fork runs on the original workflow's queue and partition unless you pass `queue_name` / `queue_partition_key`.
 
 ### Rewind
 
@@ -105,8 +111,18 @@ result = handle.get_result()
 handle = DBOS.rewind_workflow("order-123", application_version="2.0.0")
 ```
 
-Rewinding discards steps with ID >= `start_step`, clears the output/error, restores events to their values before `start_step`, deletes messages consumed at or after `start_step` (and unconsumed ones), and deletes datasource transaction checkpoints at or after `start_step`. Streams are not truncated (new values append; streams closed at or after `start_step` are reopened), and child workflows are not modified. `queue_name` / `queue_partition_key` enqueue the rewound workflow on a specific queue (default: an internal queue that runs it immediately). Use `rewind_workflow_async` in async code.
+Rewinding discards steps with ID >= `start_step`, clears the output/error, restores events to their values before `start_step`, deletes messages consumed at or after `start_step` (and unconsumed ones), and deletes datasource transaction checkpoints at or after `start_step`. Streams are not truncated (new values append; streams closed at or after `start_step` are reopened), and child workflows are not modified. The rewound workflow is re-enqueued on its own queue; `queue_name` / `queue_partition_key` move it to another queue or partition. Use `rewind_workflow_async` in async code.
 
 `client.rewind_workflow` / `client.rewind_workflow_async` take the same arguments but do **not** delete datasource transaction checkpoints, so rewound datasource transactions are not re-executed. For workflows that use datasources, rewind with `DBOS.rewind_workflow` from a DBOS process.
+
+### Recover Another Executor's Workflows
+
+Each workflow is tagged with the executor ID of the process running it, and a launching process recovers only its own `PENDING` workflows. With Conductor, recovery of dead executors is automatic. Without it, give each process a unique, stable `executor_id` (see [lifecycle-config](lifecycle-config.md)); if an executor is gone for good (host failed, scaled down), recover its workflows from any live process:
+
+```python
+handles = DBOS.recover_workflows(["executor-1"])  # or await DBOS.recover_workflows_async([...])
+```
+
+Each recovered workflow is re-enqueued and resumes from its last completed step on an executor running its application version. Only this application's workflows are recovered, and calling it twice is safe. Not callable from a workflow or step. Requires DBOS Python 3.6+.
 
 Reference: [Workflow Management](https://docs.dbos.dev/python/tutorials/workflow-management)

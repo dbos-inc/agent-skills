@@ -56,6 +56,10 @@ const result = await handle.getResult();
 // queueName, or from the DBOS Client), not to a workflow that
 // DBOS.startWorkflow runs directly in the same process.
 const slowPoll = await handle.getResult({ pollingIntervalMs: 5000 });
+
+// Or wait by ID without a handle, with an optional timeout or deadline;
+// returns null if the workflow doesn't complete in time. From a workflow, it runs as one step.
+const maybe = await DBOS.getResult<string>(workflowID, { timeoutSeconds: 30 });
 ```
 
 ### Waiting for the First of Multiple Workflows

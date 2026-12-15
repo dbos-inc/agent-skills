@@ -2,7 +2,7 @@
 title: Configure Step Retries for Transient Failures
 impact: HIGH
 impactDescription: Automatic retries handle transient failures without manual code
-tags: step, retry, exponential-backoff, resilience, should_retry
+tags: step, retry, exponential-backoff, resilience, should_retry, durable_retries, max_interval_seconds
 ---
 
 ## Configure Step Retries for Transient Failures
@@ -38,9 +38,11 @@ Retry parameters:
 - `max_attempts`: Maximum number of attempts, **including the first** (default: `3`)
 - `interval_seconds`: Initial delay between retries (default: `1.0`)
 - `backoff_rate`: Multiplier for exponential backoff (default: `2.0`)
+- `max_interval_seconds` (3.8+): Cap on the delay between retries (default: `3600`, one hour; earlier versions use a fixed one-hour cap). `0` retries without waiting
 - `should_retry`: Optional predicate for selective retries (see below)
+- `durable_retries`: Checkpoint every attempt so a recovered workflow resumes the step from its latest attempt (default: `False`, see below)
 
-With defaults (`max_attempts=3`), retries happen after 1s and 2s; with a higher `max_attempts`, the delay keeps doubling (4s, 8s, ...).
+With defaults (`max_attempts=3`), retries happen after 1s and 2s; with a higher `max_attempts`, the delay keeps doubling (4s, 8s, ...) up to `max_interval_seconds`.
 
 If a step fails on all `max_attempts` attempts, it raises `DBOSMaxStepRetriesExceeded` to the calling workflow.
 
@@ -87,6 +89,37 @@ async def example_step():
 ```
 
 Async predicates are only supported for async steps; pairing an async `should_retry` with a sync step raises an exception.
+
+### Durable Retries for Long Retry Windows
+
+By default a step retries in memory and only its final outcome is checkpointed: if the process crashes mid-retry, the recovered workflow starts the step over from its first attempt. For steps that retry over long periods, set `durable_retries=True`: every attempt is checkpointed and each wait between attempts is a durable sleep, so recovery resumes from the latest attempt and an interrupted wait continues for only its remaining time.
+
+**Incorrect (hours of retries restart from attempt 1 after a crash):**
+
+```python
+@DBOS.step(retries_allowed=True, max_attempts=10, interval_seconds=60)
+def charge_card(order_id: str) -> str:
+    return payments.charge(order_id)
+```
+
+**Correct (durable retries):**
+
+```python
+@DBOS.step(
+    retries_allowed=True,
+    durable_retries=True,
+    max_attempts=10,
+    interval_seconds=60,
+    max_interval_seconds=3600,
+)
+def charge_card(order_id: str) -> str:
+    return payments.charge(order_id)
+```
+
+- Requires `retries_allowed=True`. Works in the decorator and in `DBOS.run_step`, but not with a step reservation (a reservation holds a single step ID)
+- Every exception the step raises must be serializable; otherwise the step fails immediately with `DBOSUnserializableStepError`
+- The step uses `2 * max_attempts - 1` step IDs whether or not it needs every attempt. `DBOS.list_workflow_steps` shows each failed attempt with its exception, followed by a `DBOS.sleep` step for the wait
+- Requires DBOS Python 3.8+
 
 ### Step Timeouts (Async Steps Only)
 

@@ -72,10 +72,10 @@ All fields except `name` are optional:
 | Field | Description | Default |
 |-------|-------------|---------|
 | **name** | Application name (see rules below) | (required) |
-| **system_database_url** | System DB connection string (Postgres or SQLite). Postgres always uses the psycopg (v3) driver | `sqlite:///[name].sqlite` |
+| **system_database_url** | System DB connection string (Postgres or SQLite). Postgres uses the psycopg (v3) driver, replacing any other driver in the URL, unless it begins with `postgresql+pg8000://` (see below) | `sqlite:///[name].sqlite` |
 | **enable_patching** | Deprecated (3.4): `DBOS.patch` no longer needs it; it only pins `application_version` to `"PATCHING_ENABLED"` and logs a warning. Set `application_version` instead | `False` |
 | **application_version** | Version tag for versioning strategy. Set to `"0.1.0"` in new applications | Auto-computed hash |
-| **executor_id** | Unique process ID for distributed environments | Auto-set by Conductor |
+| **executor_id** | Unique, stable process ID for distributed environments: a process recovers the `PENDING` workflows tagged with its ID at launch (see [workflow-control](workflow-control.md) to recover a dead executor's workflows) | Auto-set by Conductor |
 | **sys_db_pool_size** | System DB connection pool size | `20` |
 | **sys_db_polling_concurrency** | Max concurrent DB-backed polling reads (`get_result`, `recv`, `get_event`, `read_stream`) so they can't starve the pool; non-positive disables | Half of pool size |
 | **db_engine_kwargs** | Extra kwargs for SQLAlchemy `create_engine` | `None` |
@@ -91,8 +91,8 @@ All fields except `name` are optional:
 | **conductor_url** | WebSocket URL of a self-hosted Conductor; unset for DBOS-hosted Conductor | `None` |
 | **conductor_executor_metadata** | JSON dict of metadata sent to Conductor (region, instance type, etc.) | `None` |
 | **conductor_metadata_only_mode** | Send only workflow metadata (never inputs/outputs/events/etc.) to Conductor | `False` |
-| **transact_enterprise_key** | Key entitling the app to DBOS Transact Enterprise features without Conductor. Development only; in production, connect to Conductor (`conductor_key` stands in for it) | `None` |
-| **auto_upgrade** | Auto-upgrade every workflow except those with `@DBOS.workflow(auto_upgrade=False)` (see [advanced-patching](advanced-patching.md)). Requires DBOS Transact Enterprise | `False` |
+| **transact_enterprise_key** | Key entitling the app to the DBOS Enterprise Extensions without Conductor. Development only; in production, connect to Conductor (`conductor_key` stands in for it) | `None` |
+| **auto_upgrade** | Auto-upgrade every workflow except those with `@DBOS.workflow(auto_upgrade=False)` (see [advanced-patching](advanced-patching.md)). Requires DBOS Enterprise Extensions | `False` |
 | **auto_upgrade_interval_sec** | Seconds between auto-upgrade passes | `30` |
 | **auto_upgrade_grace_sec** | Seconds the latest version must have been the latest before `PENDING` workflows on older versions are moved (`ENQUEUED`/`DELAYED`/`SUSPENDED` move without waiting) | `0` |
 | **suspend_mode** | Let workflows suspend while waiting with `suspend=True` (see [enterprise-suspend](enterprise-suspend.md)). Requires DBOS Enterprise Extensions | `False` |
@@ -146,12 +146,29 @@ config: DBOSConfig = {
 
 For a self-hosted Conductor, `DBOS_CONDUCTOR_URL` is its WebSocket URL: `ws://localhost:8090/` for a local trial, or the `wss://` URL of its TLS proxy in production. The API key comes from that Conductor's console, not https://console.dbos.dev.
 
-The same package provides the DBOS Transact Enterprise feature auto-upgrade (`auto_upgrade`, see [advanced-patching](advanced-patching.md)). It also requires a key whose organization is entitled to it, which DBOS checks with Conductor at initialization: the `conductor_key` in production or, in development without Conductor, `transact_enterprise_key` (a Conductor API key from the DBOS Console). A missing package, key, or entitlement raises `DBOSInitializationError`. For the package's other features (suspending workflows, external storage, archiving, sharding, retention), see [enterprise-overview](enterprise-overview.md).
+The same package provides the Enterprise Extensions feature auto-upgrade (`auto_upgrade`, see [advanced-patching](advanced-patching.md)). It also requires a key whose organization is entitled to it, which DBOS checks with Conductor at initialization: the `conductor_key` in production or, in development without Conductor, `transact_enterprise_key` (a Conductor API key from the DBOS Console). A missing package, key, or entitlement raises `DBOSInitializationError`. For the package's other features (suspending workflows, external storage, archiving, sharding, retention), see [enterprise-overview](enterprise-overview.md).
+
+### Using pg8000 Instead of psycopg
+
+For a pure-Python Postgres driver (3.8+), install the extra and start connection strings with `postgresql+pg8000://` (or pass a custom pg8000 engine):
+
+```shell
+pip install "dbos[pg8000]"
+```
+
+```python
+config: DBOSConfig = {
+    "name": "my-app",
+    "system_database_url": "postgresql+pg8000://user:password@localhost:5432/my_app_dbos_sys",
+}
+```
+
+`dbos` still depends on psycopg; to avoid installing it, exclude it in your package manager (uv: `[tool.uv] exclude-dependencies = ["psycopg", "psycopg-binary"]`). pg8000 has no async API, so an `AsyncSQLAlchemyDatasource` still uses psycopg unless you pass it an engine for another async driver.
 
 ### Application Name
 
 - Must be 3-256 characters: lowercase letters, numbers, dashes, and underscores only.
-- The name is the **ownership key** in the system database: workflows, queues, schedules, and application versions belong to the application that created them, and an application only runs its own workflows. Applications sharing a system database must have distinct names.
+- The name is the **ownership key** in the system database: workflows, queues, schedules, application versions, and durable object state belong to the application that created them, and an application only runs its own workflows. Applications sharing a system database must have distinct names.
 - Renaming an application requires transferring ownership of its data; stop it and transfer ownership with `dbos rename-application --from old --to new` (or `DBOSClient.rename_application`).
 
 ## Lifecycle Methods
@@ -182,7 +199,7 @@ DBOS.destroy(
 )
 ```
 
-`destroy` does not interrupt workflows that are still running after the timeout, but they can no longer checkpoint progress. Set `destroy_registry=True` only if you also want to un-register all decorated functions.
+Workflows still running after the timeout are not interrupted, but likely can't continue (they rely on the system database and thread pool), and any errors they raise afterward are not persisted. In production with long-running workflows, exit the process shortly after `destroy`; its workflows recover from their last completed step. Set `destroy_registry=True` only if you also want to un-register all decorated functions.
 
 `DBOS.reset_system_database(truncate=True)` empties the DBOS system tables (much faster than the default, which drops the whole system database). It must be called **before** `DBOS.launch()` and is **destructive, test-only**.
 
@@ -232,6 +249,8 @@ If a DBA must apply the SQL, print it instead of executing (`--print-migrations`
 dbos migrate --print-migrations all -s "$DBOS_SYSTEM_DATABASE_URL" > migrations.sql  # or a number to upgrade from
 dbos migrate --print-user-role -r my_app_role -s "$DBOS_SYSTEM_DATABASE_URL" > grants.sql
 ```
+
+On Postgres, concurrent migrations are serialized with a lock: if another process holds it for more than 30 seconds, `dbos migrate` fails and `DBOS.migrate` raises `DBOSInitializationError` without migrating; retry once the other migration finishes. `DBOS.migrate` may not be called from a workflow.
 
 `dbos migrate` and `DBOS.migrate` do not migrate datasource tables; use `SQLAlchemyDatasource.migrate` for those (see [step-transactions](step-transactions.md)).
 

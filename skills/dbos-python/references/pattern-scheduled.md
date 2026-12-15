@@ -46,7 +46,7 @@ if __name__ == "__main__":
 
 Scheduled workflow requirements:
 - Must accept two arguments: `scheduled_time` (`datetime`) and `context` (the schedule's context, any serializable value). Sync or `async def` workflows both work
-- Not supported for workflows that are methods on configured instances; use plain functions, `@staticmethod`, or `@classmethod`
+- Not supported for workflows that are methods on configured instances; use plain functions, `@staticmethod` or `@classmethod` members, or durable object methods (pass the method of a reference, see below)
 - Schedules live in the system database: `create_schedule`, `apply_schedules`, and the other schedule methods must be called **after** `DBOS.launch()`
 - `create_schedule` fails if the schedule name already exists (names are unique across all applications sharing the system database); use `apply_schedules` for idempotent setup
 - `apply_schedules` upserts by name and **replaces the whole definition**: any optional field you omit (e.g. `queue_name`) is cleared. Status and last-fired time are preserved
@@ -65,6 +65,7 @@ DBOS.create_schedule(
     cron_timezone="America/New_York",   # Optional - IANA tz; defaults to UTC
     automatic_backfill=True,            # Optional - auto-backfill missed runs on startup
     queue_name="scheduled_queue",       # Optional - enqueue on a declared queue
+    queue_partition_key="tenant-1",     # Required if queue_name is partitioned (3.8+)
 )
 ```
 
@@ -83,6 +84,29 @@ DBOS.create_schedule(
     workflow_fn=my_periodic_task,
     schedule="*/5 * * * *",
     queue_name="scheduled_queue",
+)
+```
+
+On a [partitioned queue](queue-partitioning.md), also pass `queue_partition_key`; it is required there and requires `queue_name`.
+
+### Scheduling a Durable Object Method
+
+Pass the method of a reference as `workflow_fn` (3.8+); the method takes the usual `scheduled_time` and `context` arguments. To run the scheduled workflows in the object's mailbox, pass the mailbox queue and the object ID as the partition key (see [pattern-durable-objects](pattern-durable-objects.md)):
+
+```python
+@DBOS.durable_object("Agent")
+class Agent(DurableObject):
+    @DBOS.workflow()
+    def on_tick(self, scheduled_time: datetime, context: Any) -> None:
+        ...
+
+agent = Agent.ref("user-42")
+DBOS.create_schedule(
+    schedule_name="agent-user-42-tick",
+    workflow_fn=agent.on_tick,
+    schedule="*/5 * * * *",
+    queue_name="agent_mailbox",
+    queue_partition_key=agent.object_id,
 )
 ```
 
@@ -123,12 +147,13 @@ def on_customer_registration(customer_id: str):
 DBOS.pause_schedule("my-task")        # Stop firing
 DBOS.resume_schedule("my-task")       # Resume firing
 DBOS.delete_schedule("my-task")       # Remove entirely
+# Async variants: pause_schedule_async, resume_schedule_async, ...
 
 schedules = DBOS.list_schedules(status="ACTIVE")
 schedule = DBOS.get_schedule("my-task")
 ```
 
-`list_schedules` and `get_schedule` return `WorkflowSchedule` dicts with fields: `schedule_id`, `schedule_name`, `workflow_name`, `workflow_class_name`, `schedule`, `status` (`"ACTIVE"` or `"PAUSED"`), `context`, `last_fired_at`, `automatic_backfill`, `cron_timezone`, `queue_name`.
+`list_schedules` and `get_schedule` return `WorkflowSchedule` dicts with fields: `schedule_id`, `schedule_name`, `workflow_name`, `workflow_class_name`, `schedule`, `status` (`"ACTIVE"` or `"PAUSED"`), `context`, `last_fired_at`, `automatic_backfill`, `cron_timezone`, `queue_name`, `queue_partition_key`, `object_name`, `object_id`, `application_name`, `shard_key`.
 
 ### Manual Backfill and Trigger
 
@@ -178,5 +203,7 @@ client.create_schedule(
     context="my context",
 )
 ```
+
+For a durable object method, pass `object_name` and `object_id` (not `workflow_class_name`); on a partitioned queue, pass `queue_partition_key`.
 
 Reference: [Scheduling Workflows](https://docs.dbos.dev/python/tutorials/scheduled-workflows)

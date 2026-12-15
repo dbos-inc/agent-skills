@@ -2,7 +2,7 @@
 title: List and Inspect Workflows
 impact: CRITICAL
 impactDescription: Enables monitoring and debugging of workflow executions
-tags: workflow, list, inspect, status, monitoring
+tags: workflow, list, inspect, status, monitoring, attributes, updateWorkflowAttributes, objectName
 ---
 
 ## List and Inspect Workflows
@@ -71,7 +71,7 @@ const page = await DBOS.listWorkflows({ limit: 50, offset: 100, sortDesc: true }
 
 ### Tagging Workflows With Attributes
 
-Attach a JSON-serializable key-value record to a workflow at creation to find it later (e.g., customer, tenant, region). Attributes must be an object (not a scalar or array), are stored as GIN-indexed JSONB, and are **not** inherited by child workflows:
+Attach a JSON-serializable key-value record to a workflow to find it later (e.g., customer, tenant, region). Attributes must be an object (not a scalar or array), are stored as GIN-indexed JSONB, and are **not** inherited by child workflows:
 
 ```typescript
 const handle = await DBOS.startWorkflow(processOrder, {
@@ -83,6 +83,20 @@ await client.enqueue({ workflowName: "processOrder", queueName: "orders", attrib
 
 // Matches workflows whose attributes contain ALL the given pairs
 const acmeWorkflows = await DBOS.listWorkflows({ attributes: { customer: "acme" } });
+```
+
+To change attributes after creation (5.8+), use `DBOS.updateWorkflowAttributes`. It **replaces** the whole record by default (`null` clears it); pass `merge: true` to atomically merge the given top-level keys into the existing ones (nested objects are replaced, not merged). Called from a workflow (including on itself), it runs as a step; it throws `DBOSNonExistentWorkflowError` if the workflow doesn't exist:
+
+**Incorrect (replaces every other attribute):**
+
+```typescript
+await DBOS.updateWorkflowAttributes(DBOS.workflowID!, { phase: "shipping" });
+```
+
+**Correct (merge keeps the other keys):**
+
+```typescript
+await DBOS.updateWorkflowAttributes(DBOS.workflowID!, { phase: "shipping" }, { merge: true });
 ```
 
 Workflows started by a schedule are tagged with the schedule name; find them with `listWorkflows({ scheduleName })`.
@@ -100,7 +114,7 @@ Workflows started by a schedule are tagged with the schedule name; find them wit
 - **workflow_id_prefix**: Match workflows whose IDs start with this
 - **authenticatedUser**: User(s) who ran the workflow
 - **queueName**: Queue name(s)
-- **queuesOnly**: If `true`, only currently-enqueued workflows (`ENQUEUED`, `DELAYED`, or `PENDING` on a queue; `listQueuedWorkflows` is equivalent to this plus `loadOutput: false`)
+- **queuesOnly**: If `true`, only currently-enqueued workflows (`ENQUEUED`, `DELAYED`, `SUSPENDED`, or `PENDING` on a queue; `listQueuedWorkflows` is equivalent to this plus `loadOutput: false`)
 - **forkedFrom**: Source workflow ID(s) for forks
 - **wasForkedFrom**: `true` for workflows that have been forked from, `false` for those that haven't
 - **isFork**: `true` for workflows that are themselves forks of another workflow, `false` for those that aren't
@@ -108,6 +122,7 @@ Workflows started by a schedule are tagged with the schedule name; find them wit
 - **hasParent**: `true` for child workflows only, `false` for top-level only
 - **attributes**: Workflows whose custom attributes contain all these key-value pairs
 - **scheduleName**: Workflows enqueued by this schedule (or any of these schedules)
+- **objectName** / **objectID**: Workflows that ran on a durable object type / instance (or arrays); `objectID` without `objectName` matches every type (see `pattern-durable-objects.md`)
 - **applicationName**: Workflows owned by these applications (unowned workflows always included). Defaults to this application unless `workflowIDs` is set
 - **limit** / **offset**: Pagination
 - **sortDesc**: Sort by creation time descending (default ascending)
@@ -115,10 +130,11 @@ Workflows started by a schedule are tagged with the schedule name; find them wit
 
 ### Status Values
 
-`ENQUEUED`, `DELAYED`, `PENDING`, `SUCCESS`, `ERROR`, `CANCELLED`, `MAX_RECOVERY_ATTEMPTS_EXCEEDED`
+`ENQUEUED`, `DELAYED`, `SUSPENDED`, `PENDING`, `SUCCESS`, `ERROR`, `CANCELLED`, `MAX_RECOVERY_ATTEMPTS_EXCEEDED`
 
 - `ENQUEUED`: durably recorded on a queue, awaiting dequeue
 - `DELAYED`: enqueued with `delaySeconds`; transitions to `ENQUEUED` when the delay expires
+- `SUSPENDED`: waiting in a suspended sleep, `recv`, `getResult`, or `waitFirst` (see `enterprise-suspend.md`); returns to its queue when the wait ends
 - `PENDING`: actively executing (or about to)
 - `SUCCESS` / `ERROR`: terminal
 - `CANCELLED`: cancelled via `cancelWorkflow` (or timed out)
@@ -135,6 +151,8 @@ interface WorkflowStatus {
   workflowName: string;
   workflowClassName: string;
   workflowConfigName?: string;
+  objectName?: string;         // Durable object type and ID, if it ran on one
+  objectID?: string;
   queueName?: string;
 
   authenticatedUser?: string;
@@ -163,7 +181,7 @@ interface WorkflowStatus {
   wasForkedFrom?: boolean;
   parentWorkflowID?: string;
 
-  attributes?: Record<string, unknown>; // Custom attributes set at creation
+  attributes?: Record<string, unknown>; // Custom attributes
   scheduleName?: string;       // Schedule that enqueued this workflow, if any
   applicationName?: string;    // Owning application
 }

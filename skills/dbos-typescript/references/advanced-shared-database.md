@@ -65,6 +65,10 @@ const client = await DBOSClient.create({
 - `setLatestApplicationVersion(version, { applicationName })`: the application to act as (promoting a version registered by a different application throws)
 - Listing filters: `listWorkflows({ applicationName })`, `listQueues(applicationName)`, `listSchedules({ applicationName })` accept a name or array; rows owned by no application are always included
 
+### Calling Another Application from a Workflow
+
+A workflow can also call another application through a `DBOSClient` (named for that application). Since 5.8, each client call from workflow code is a checkpointed step, enqueued workflows become children of the caller, and messages sent without an idempotency key get one derived from the calling step (see `client-setup.md`). Durable object state is scoped per application: applications using the same object name and ID each see their own state. Each application archives only workflows it owns; unowned workflows are never archived.
+
 ### Renaming an Application
 
 Ownership is recorded under the application's name, so renaming requires transferring its rows. Stop the application first (a running application would race the rename), then:
@@ -73,7 +77,7 @@ Ownership is recorded under the application's name, so renaming requires transfe
 const counts = await client.renameApplication("old-name", "new-name", {
   // adoptUnclaimedRows: true, // also take rows owned by no application
 });
-// counts: { queues, schedules, versions, workflows, steps }
+// counts: { queues, schedules, versions, workflows, steps, objectState }
 ```
 
 Or with the CLI: `npx dbos rename-application -s $DBOS_SYSTEM_DATABASE_URL --from old-name --to new-name` (or `dbosctl sysdb rename-application --from old-name --to new-name --db-url $DBOS_SYSTEM_DATABASE_URL`). Pass `-y` to skip the `npx dbos` confirmation prompt; `dbosctl` requires `--force` when running non-interactively. `renameApplication` is idempotent; re-running it resumes where it left off. Before adding a second application to an existing system database, adopt pre-existing unowned rows into the first one: `npx dbos rename-application -s $DBOS_SYSTEM_DATABASE_URL --to my-app --adopt-unclaimed-rows` (or `dbosctl sysdb rename-application --to my-app --adopt-unclaimed-rows`).

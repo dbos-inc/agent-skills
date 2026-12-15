@@ -97,4 +97,6 @@ await client.deleteQueue("email");
 
 `onConflict: 'update_if_latest_version'` is **not** supported on the client (clients have no application version). The client's `onConflict` default is `'always_update'`. Queues returned by the client can be reconfigured with `set` methods, but enqueue on them with `client.enqueue`.
 
+`DBOS.registerQueue`, `DBOS.listQueues`, `DBOS.deleteQueue`, and the application version methods (`listApplicationVersions`, `getLatestApplicationVersion`, `setLatestApplicationVersion`) are recorded as steps when called from a workflow.
+
 Reference: [Queues Reference](https://docs.dbos.dev/typescript/reference/queues)

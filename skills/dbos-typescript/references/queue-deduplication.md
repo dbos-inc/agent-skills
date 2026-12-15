@@ -42,7 +42,7 @@ async function handleClick(userId: string) {
 }
 ```
 
-Deduplication is per-queue. The deduplication ID is active while the workflow has status `DELAYED`, `ENQUEUED`, or `PENDING`. Once the workflow completes, it releases the deduplication ID and a new workflow with the same ID can be enqueued.
+Deduplication is per-queue. The deduplication ID is active while the workflow has status `DELAYED`, `ENQUEUED`, `SUSPENDED`, or `PENDING`. Once the workflow completes, it releases the deduplication ID and a new workflow with the same ID can be enqueued.
 
 On a partitioned queue, deduplication IDs are unique across the whole queue, including all its partitions. To deduplicate within each partition separately, include the partition key in the deduplication ID.
 

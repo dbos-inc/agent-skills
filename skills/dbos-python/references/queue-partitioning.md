@@ -67,7 +67,9 @@ DBOS.register_queue(
 Rules:
 - Each per-partition concurrency limit must be <= its queue-wide counterpart, and `partition_worker_concurrency` <= `partition_concurrency`
 - A workflow enqueued on a partitioned queue **without** a partition key stays `ENQUEUED` and is never dequeued
-- Deduplication (`deduplication_id`) is not supported on partitioned queues
+- Deduplication (3.8+): IDs are unique across the whole queue, including all its partitions. Before 3.8, enqueueing with a `deduplication_id` on a partitioned queue raises `DBOSException`
 - Setting a `partition_*` limit at runtime (`queue.set_partition_concurrency(...)`) partitions the queue; already-enqueued workflows without a key will not be dequeued until it is unpartitioned
+
+Partitioned queues with `partition_concurrency=1` keyed by entity ID are the "mailbox" pattern for [durable objects](pattern-durable-objects.md). Schedules can enqueue on a partitioned queue with `queue_partition_key` (see [pattern-scheduled](pattern-scheduled.md)).
 
 Reference: [Partitioning Queues](https://docs.dbos.dev/python/tutorials/queue-tutorial#partitioning-queues)

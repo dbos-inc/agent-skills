@@ -90,4 +90,6 @@ The URL:
 
 Once connected, the application shows as available in the self-hosted Console and in `dbosctl app list`.
 
+A DBOS client can also reach a connected application through self-hosted Conductor instead of its system database (Python 3.8+, TypeScript 5.8+; requires the Enterprise Extensions package and a self-hosted Conductor release newer than 0.22.0, which can relay client requests). Pass the API key, the application name, and the same WebSocket URL: `DBOSClient(conductor_key=..., application_name="my-app", conductor_url=...)` in Python, or `DBOSClient.create({ conductorKey, applicationName: "my-app", conductorURL })` in TypeScript. The key needs `application.read` and `application.write` on the application.
+
 Reference: [Self-Hosting Guide: Connecting Applications](https://docs.dbos.dev/conductor/self-hosting/hosting-conductor#connecting-applications)
