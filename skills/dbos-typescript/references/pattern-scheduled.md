@@ -53,7 +53,7 @@ Migrating from static scheduling:
 
 Scheduled workflow requirements:
 - Must accept two arguments: `scheduledTime` (`Date`) and `context` (any serializable value)
-- Must be free functions or static class methods, not methods on `ConfiguredInstance` objects
+- Must be free functions, static class methods, or durable object methods (see below), not methods on `ConfiguredInstance` objects
 - Schedule methods must be called **after** `DBOS.launch()`
 - `createSchedule` fails if a schedule with that name already exists; use `applySchedules` for startup
 - A schedule is owned by the application (its configured `name`) that creates it: only that application's processes fire it, and its workflows run on that application's latest version
@@ -73,6 +73,7 @@ await DBOS.createSchedule({
     cronTimezone: "America/New_York",   // IANA tz; default: system local timezone
     automaticBackfill: true,            // Auto-backfill missed runs on startup
     queueName: "scheduled_queue",       // Enqueue on a declared queue
+    queuePartitionKey: "tenant-1",      // Required if queueName is partitioned (5.8+)
   },
 });
 ```
@@ -90,6 +91,23 @@ await DBOS.applySchedules([
     queueName: "scheduled_queue",
   },
 ]);
+```
+
+On a [partitioned queue](queue-partitioning.md), also pass `queuePartitionKey`; it is required there and requires `queueName`.
+
+### Scheduling a Durable Object Method
+
+Pass the method as `workflowFn` and the reference as `object` (also a field of `applySchedules` entries). The method takes the usual `scheduledAt` and `context` arguments. To run the scheduled workflows in the object's mailbox, pass the mailbox queue and the object ID as the partition key (see `pattern-durable-objects.md`):
+
+```typescript
+const agent = Agent.ref("user-42");
+await DBOS.createSchedule({
+  scheduleName: "agent-user-42-tick",
+  workflowFn: Agent.prototype.onTick,
+  object: agent,
+  schedule: "*/5 * * * *",
+  options: { queueName: "agent_mailbox", queuePartitionKey: agent.objectID },
+});
 ```
 
 ### Routing Scheduled Workflows to a Queue
@@ -183,9 +201,14 @@ interface WorkflowSchedule {
   automaticBackfill: boolean;
   cronTimezone: string | null; // null = system local time
   queueName: string | null;    // null = internal queue
+  queuePartitionKey?: string;  // partition scheduled workflows are enqueued under
+  objectName?: string;         // durable object type and ID, for an object method
+  objectID?: string;
   applicationName?: string;    // owning application
 }
 ```
+
+From a `DBOSClient`, `createSchedule` / `applySchedules` take `objectName` / `objectID` for durable object methods and `queuePartitionKey` for partitioned queues.
 
 ### Manual Backfill and Trigger
 

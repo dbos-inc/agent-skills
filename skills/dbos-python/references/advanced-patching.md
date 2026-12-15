@@ -95,7 +95,7 @@ config: DBOSConfig = {
 
 ### Auto-Upgrade
 
-Auto-upgrade is a DBOS Transact Enterprise feature: it requires `pip install "dbos[enterprise]"` and a key whose organization is entitled to it (`conductor_key`, or `transact_enterprise_key` in development; see [lifecycle-config](lifecycle-config.md)). **Only auto-upgrade a workflow if every breaking change to it is patched.**
+Auto-upgrade is a DBOS Enterprise Extensions feature: it requires `pip install "dbos[enterprise]"` and a key whose organization is entitled to it (`conductor_key`, or `transact_enterprise_key` in development; see [lifecycle-config](lifecycle-config.md)). **Only auto-upgrade a workflow if every breaking change to it is patched.**
 
 ```python
 config: DBOSConfig = {
@@ -113,7 +113,7 @@ def workflow_without_patches():
 ```
 
 - `@DBOS.workflow(auto_upgrade=True)` enrolls a single workflow even when `auto_upgrade` is not set in the config; `auto_upgrade=False` opts it out
-- Every `auto_upgrade_interval_sec` (default 30), one process running the latest application version moves the enrolled workflows left on older versions: `ENQUEUED` and `DELAYED` ones immediately, so latest-version processes dequeue them; `PENDING` ones, once the latest version has been the latest for `auto_upgrade_grace_sec` (default 0), are re-enqueued and recovered from their last completed step. If an old process is still running one, only one execution records its outcome
+- Every `auto_upgrade_interval_sec` (default 30), one process running the latest application version moves the enrolled workflows left on older versions: `ENQUEUED`, `DELAYED`, and `SUSPENDED` ones immediately, so latest-version processes dequeue them; `PENDING` ones, once the latest version has been the latest for `auto_upgrade_grace_sec` (default 0), are re-enqueued and recovered from their last completed step. If an old process is still running one, only one execution records its outcome
 
 **Upgrading to DBOS 3.0 with patching:** 3.0 changes the storage format of workflow inputs/outputs, and 2.x processes cannot process workflows created by 3.0. If you use patching, shut down all DBOS 2.x processes before launching 3.0 processes (see [advanced-upgrading-v3](advanced-upgrading-v3.md)).
 

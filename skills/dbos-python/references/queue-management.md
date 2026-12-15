@@ -82,4 +82,6 @@ client.delete_queue("email")
 
 `on_conflict="update_if_latest_version"` is **not** supported on the client (clients have no application version); passing it raises `DBOSException`. The client's `on_conflict` default is `"always_update"`. If multiple applications share the system database, set `application_name` on the client (or pass it to `register_queue`) so the queue is owned by the right application.
 
+`DBOS.register_queue`, `DBOS.list_queues`, `DBOS.delete_queue`, and the application version methods (`list_application_versions`, `get_latest_application_version`, `set_latest_application_version`) are recorded as steps when called from a workflow.
+
 Reference: [Queues Reference](https://docs.dbos.dev/python/reference/queues)

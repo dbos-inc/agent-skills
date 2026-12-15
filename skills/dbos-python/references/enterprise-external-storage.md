@@ -71,6 +71,15 @@ By default each call creates an object with a random key. Set `key` so a retried
 
 With several stores, each needs a unique store ID, and storing must name one: `DBOS.store_external_object(data, store_id="s3://archive-bucket")`. Loading uses the store named in the reference. A store's ID defaults to its location (such as `s3://my-bucket/dbos`); don't change it while references exist. To be able to move a store's data later, set `store_id` to a location-independent name.
 
+### Caching
+
+Within a workflow, a stored or loaded object stays in memory until the workflow finishes, so later loads in the same process skip the download (each load returns its own copy). Outside a workflow and in a `DBOSClient`, nothing is cached. For values too large to keep in memory, pass `cache=False` (a load still reads an object that is already cached):
+
+```python
+ref = DBOS.store_external_object(huge_dataset, cache=False)
+value = DBOS.load_external_object(ref, cache=False)
+```
+
 ### Storing Outside a Workflow
 
 Outside a workflow, name the owning workflow, which need not exist yet. Configure the `DBOSClient` with the same stores as the application:

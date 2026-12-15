@@ -7,7 +7,9 @@ tags: pattern, class, instance, ConfiguredInstance
 
 ## Use DBOS with Class Instances
 
-Class instance methods can be workflows and steps. Classes with workflow methods must extend `ConfiguredInstance` to enable recovery.
+Static class methods can be workflows and steps like free functions, and any instance method can run as a step with `DBOS.runStep`. To make an instance method a workflow (or a `@DBOS.step`), the class must extend `ConfiguredInstance` to enable recovery.
+
+Configured instances are for a fixed set of objects created at startup (one per region, tenant, or config). For long-lived entities created on demand that keep state in Postgres (AI agents, user sessions, carts), use durable objects instead (see `pattern-durable-objects.md`).
 
 **Incorrect (instance workflows without ConfiguredInstance):**
 
@@ -63,7 +65,9 @@ Key requirements:
 - The `initialize()` method is called during launch for validation
 - Use `DBOS.runStep` inside instance workflows for step operations
 - `@DBOS.step()` on an instance method also requires the class to extend `ConfiguredInstance` (`DBOS.runStep` has no such requirement)
-- Event receiver decorators such as the Kafka `@consumer` decorator cannot be applied to instance methods, and scheduled workflows and debounced workflows cannot be instance methods
+- Event receiver decorators such as the Kafka `@consumer` decorator cannot be applied to instance methods, and workflows on configured instances can't be scheduled
+- To debounce an instance workflow, pass the method (`MyWorker.prototype.processTask`) as `workflow` and the instance as `target` (see `pattern-debouncing.md`)
+- To start or enqueue an instance workflow, pass the instance to `DBOS.startWorkflow`: `DBOS.startWorkflow(worker1, { queueName: "tasks" }).processTask("t1")`
 
 To register an instance method without decorators, register it on the prototype and pass `ctorOrProto` so DBOS can find the instance on dequeue or recovery:
 
@@ -86,4 +90,4 @@ MyWorker.prototype.processTask = DBOS.registerWorkflow(MyWorker.prototype.proces
 });
 ```
 
-Reference: [Using TypeScript Objects](https://docs.dbos.dev/typescript/tutorials/instantiated-objects)
+Reference: [Workflows in Classes](https://docs.dbos.dev/typescript/tutorials/workflow-tutorial#workflows-in-classes)

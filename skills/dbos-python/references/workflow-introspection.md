@@ -87,22 +87,24 @@ page = DBOS.list_workflows(limit=50, offset=100, sort_desc=True)
 - **limit** / **offset**: Pagination
 - **sort_desc**: Sort by start time descending (default ascending)
 - **load_input** / **load_output**: Set to `False` to skip deserializing for performance
-- **queues_only**: If `True`, only `DELAYED`/`ENQUEUED`/`PENDING` workflows on a queue (same as `list_queued_workflows`)
+- **queues_only**: If `True`, only `DELAYED`/`ENQUEUED`/`SUSPENDED`/`PENDING` workflows on a queue (same as `list_queued_workflows`)
 - **has_parent**: `True` for workflows with a parent, `False` for top-level only
 - **was_forked_from**: `True` for workflows that have been forked from, `False` for those that haven't
 - **is_fork**: `True` for workflows that are themselves forks of another workflow, `False` for those that aren't (also on `list_queued_workflows`)
 - **attributes**: Workflows whose custom attributes contain all given key-value pairs (Postgres only; see [workflow-attributes](workflow-attributes.md))
 - **schedule_name**: Workflows enqueued by this schedule (or list)
+- **object_name** / **object_id**: Workflows that ran on a [durable object](pattern-durable-objects.md) type / instance (or lists); `object_id` without `object_name` matches every type
 - **application_name**: Owning application(s); defaults to this application (unowned workflows always included; with `workflow_ids` set, any application's workflows are returned)
 
 On Postgres, listing queries are subject to `observability_query_timeout_sec` (default 30s; `list_workflows` and `list_queued_workflows` are exempt when `workflow_ids` is set) and raise `DBOSQueryTimeoutError` when exceeded.
 
 ### Status Values
 
-`ENQUEUED`, `DELAYED`, `PENDING`, `SUCCESS`, `ERROR`, `CANCELLED`, `MAX_RECOVERY_ATTEMPTS_EXCEEDED`
+`ENQUEUED`, `DELAYED`, `SUSPENDED`, `PENDING`, `SUCCESS`, `ERROR`, `CANCELLED`, `MAX_RECOVERY_ATTEMPTS_EXCEEDED`
 
 - `ENQUEUED`: durably recorded on a queue, awaiting dequeue
 - `DELAYED`: enqueued with a `delay_seconds`; transitions to `ENQUEUED` when the delay expires
+- `SUSPENDED`: waiting in a suspended sleep, `recv`, or `get_result` (see [enterprise-suspend](enterprise-suspend.md)); returns to its queue when the wait ends
 - `PENDING`: actively executing (or about to)
 - `SUCCESS` / `ERROR`: terminal
 - `CANCELLED`: cancelled via `cancel_workflow` (or timed out)
@@ -119,6 +121,8 @@ class WorkflowStatus:
     name: str
     class_name: Optional[str]
     config_name: Optional[str]
+    object_name: Optional[str]           # Durable object type and ID, if it ran on one
+    object_id: Optional[str]
     authenticated_user: Optional[str]
     assumed_role: Optional[str]
     authenticated_roles: Optional[list[str]]

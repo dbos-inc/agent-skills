@@ -62,13 +62,17 @@ client = DBOSClient(
 
 Per-call overrides: `application_name` in `EnqueueOptions`; on `client.register_queue`, `client.create_schedule` (and `client.apply_schedules` entries), and `set_latest_application_version`; and on `Debouncer.create` / `DebouncerClient`.
 
+### Calling Another Application from a Workflow
+
+A workflow can also call another application through a `DBOSClient` (named for that application). Each client call from workflow code is a checkpointed step, enqueued workflows become children of the caller, and messages sent without an idempotency key get one derived from the calling step (see [client-setup](client-setup.md)). Durable object state is scoped per application: applications using the same object name and ID each see their own state. Each application archives only workflows it owns; unowned workflows are never archived.
+
 ### Renaming an Application
 
 Ownership is recorded under the application's name, so renaming requires transferring ownership of its rows. Stop the application first (a running application would race the rename, creating new work under its old name), then:
 
 ```python
 counts = client.rename_application("old-name", "new-name")
-# counts: {"queues": ..., "schedules": ..., "versions": ..., "workflows": ..., "steps": ...}
+# counts: {"queues": ..., "schedules": ..., "versions": ..., "workflows": ..., "steps": ..., "object_state": ...}
 ```
 
 Or with the CLI: `dbos rename-application --from old-name --to new-name -s $DBOS_SYSTEM_DATABASE_URL` (or `dbosctl sysdb rename-application`). Pass `-y` to skip the `dbos` confirmation prompt; `dbosctl` requires `--force` when running non-interactively. `rename_application` is idempotent: if interrupted, re-running it resumes where it left off.

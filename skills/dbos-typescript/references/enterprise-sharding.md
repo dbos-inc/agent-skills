@@ -78,6 +78,7 @@ Bulk methods such as `DBOS.cancelWorkflows` accept workflows under one shard key
 
 - Queue deduplication and debouncing
 - Kafka consumers
+- Durable objects
 - Auto-upgrade
 - The `'reject'` workflow ID reuse policy, for workflows started inside another workflow
 - Workflow archiving

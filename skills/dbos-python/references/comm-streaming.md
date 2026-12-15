@@ -105,6 +105,6 @@ It raises `DBOSStreamTimeoutError` if the timeout passes or if the stream closes
 
 ### Reading From a Workflow
 
-When `read_stream` / `read_stream_offset` is called from workflow code, each value read is checkpointed as a step, so a recovered workflow re-yields the values it originally read. `DBOSClient` reads are never checkpointed.
+When `read_stream` / `read_stream_offset` is called from workflow code, each value read is checkpointed as a step, so a recovered workflow re-yields the values it originally read. `DBOSClient` reads are checkpointed the same way when called from workflow code, and not checkpointed outside a workflow.
 
 Reference: [Workflow Streaming](https://docs.dbos.dev/python/tutorials/workflow-communication#workflow-streaming)

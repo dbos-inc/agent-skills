@@ -89,7 +89,7 @@ DBOS.setConfig({
 
 ### Auto-Upgrade
 
-Auto-upgrade is a DBOS Transact Enterprise feature: it requires `@dbos-inc/dbos-enterprise` (same minor version as `@dbos-inc/dbos-sdk`) and a key whose organization is entitled to it (`conductorKey`, or `transactEnterpriseKey` in development; see `lifecycle-config.md`). **Only auto-upgrade a workflow if every breaking change to it is patched.**
+Auto-upgrade is a DBOS Enterprise Extensions feature: it requires `@dbos-inc/dbos-enterprise` (same minor version as `@dbos-inc/dbos-sdk`) and a key whose organization is entitled to it (`conductorKey`, or `transactEnterpriseKey` in development; see `lifecycle-config.md`). **Only auto-upgrade a workflow if every breaking change to it is patched.**
 
 ```typescript
 DBOS.setConfig({
@@ -106,7 +106,7 @@ await DBOS.launch({ conductorKey: process.env.DBOS_CONDUCTOR_KEY });
 ```
 
 - `autoUpgrade: true` in a workflow's config enrolls it even when `autoUpgrade` is not set in `DBOSConfig`; `autoUpgrade: false` opts it out
-- Every `autoUpgradeIntervalMs` (default 30000), one process running the latest application version moves the enrolled workflows left on older versions: `ENQUEUED` and `DELAYED` ones immediately, so latest-version processes dequeue them; `PENDING` ones, once the latest version has been the latest for `autoUpgradeGraceMs` (default 0), are re-enqueued and recovered from their last completed step. If an old process is still running one, only one execution records its outcome
+- Every `autoUpgradeIntervalMs` (default 30000), one process running the latest application version moves the enrolled workflows left on older versions: `ENQUEUED`, `DELAYED`, and `SUSPENDED` ones immediately, so latest-version processes dequeue them; `PENDING` ones, once the latest version has been the latest for `autoUpgradeGraceMs` (default 0), are re-enqueued and recovered from their last completed step. If an old process is still running one, only one execution records its outcome
 
 **Upgrading from DBOS 4.x to 5.0:** DBOS 4.x cannot process workflows created by 5.0. If you use patching, shut down all DBOS 4.x processes before launching DBOS 5.0 processes (see `advanced-upgrading.md`).
 

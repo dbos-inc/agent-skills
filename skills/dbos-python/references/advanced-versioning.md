@@ -67,13 +67,13 @@ Versions are tracked per application: `list_application_versions` and `get_lates
 ```python
 active = DBOS.list_workflows(
     app_version="1.0.0",
-    status=["ENQUEUED", "DELAYED", "PENDING"],
+    status=["ENQUEUED", "DELAYED", "SUSPENDED", "PENDING"],
 )
 if not active:
     print("Safe to retire version 1.0.0")
 ```
 
-To skip the drain, patch every breaking change and enable auto-upgrade (3.4+, DBOS Transact Enterprise): DBOS then moves workflows left on older versions to the latest version (see [advanced-patching](advanced-patching.md)).
+To skip the drain, patch every breaking change and enable auto-upgrade (3.4+, DBOS Enterprise Extensions): DBOS then moves workflows left on older versions to the latest version (see [advanced-patching](advanced-patching.md)).
 
 ### Reading the Current Version
 

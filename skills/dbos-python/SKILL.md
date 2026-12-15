@@ -1,12 +1,12 @@
 ---
 name: dbos-python
-description: DBOS Python SDK (3.x) for building reliable, fault-tolerant applications with durable workflows. Use this skill when starting a new DBOS application, writing Python code with DBOS, creating workflows and steps, using queues, datasource transactions, or schedules, using DBOSClient from external applications, upgrading DBOS Python 2.x code to 3.x, using DBOS Enterprise Extensions (suspending workflows, external storage for large objects, workflow archiving to Parquet, sharding, retention policies, dbos[enterprise]), or building applications that need to be resilient to failures.
+description: DBOS Python SDK (3.x) for building reliable, fault-tolerant applications with durable workflows. Use this skill when starting a new DBOS application, writing Python code with DBOS, creating workflows and steps, using queues, datasource transactions, or schedules, building stateful entities such as AI agents with durable objects, using DBOSClient from external applications or other DBOS applications (including through Conductor), upgrading DBOS Python 2.x code to 3.x, using DBOS Enterprise Extensions (suspending workflows, external storage for large objects, workflow archiving to Parquet, sharding, retention policies, dbos[enterprise]), or building applications that need to be resilient to failures.
 license: MIT
 metadata:
   author: dbos
-  version: "2.2.0"
+  version: "2.3.0"
   organization: DBOS
-  date: October 2026
+  date: December 2026
   abstract: Comprehensive guide for building fault-tolerant Python applications with DBOS. Covers workflows, steps, queues, communication patterns, and best practices for durable execution.
 ---
 
@@ -20,10 +20,11 @@ Reference these guidelines when:
 - Starting a new DBOS application
 - Adding DBOS to existing Python code
 - Creating workflows and steps
+- Building stateful entities (AI agents, sessions, carts) with durable objects
 - Using queues for concurrency control
 - Implementing workflow communication (events, messages, streams)
 - Configuring and launching DBOS applications
-- Using DBOSClient from external applications
+- Using DBOSClient from external applications or from another DBOS application's workflows
 - Testing DBOS applications
 - Upgrading DBOS Python 2.x code to 3.x
 - Using DBOS Enterprise Extensions: suspending workflows, external storage, workflow archiving, sharding, retention
@@ -98,9 +99,29 @@ def my_workflow():
     return result
 ```
 
+### Stateful Entities: Use Durable Objects
+
+For long-lived, addressable entities such as AI agents or user sessions, use a durable object (3.8+): its methods are workflows and its key-value state lives in Postgres. Don't keep per-entity state in globals or in-memory dicts:
+
+```python
+from dbos import DBOS, DurableObject
+
+@DBOS.durable_object("Agent")
+class Agent(DurableObject):
+    @DBOS.workflow()
+    def on_message(self, text: str) -> str:
+        history = self.state.get("history", default=[])
+        self.state.set("history", history + [text])
+        return text
+
+Agent.ref("user-42").on_message("hello")
+```
+
+To process one message at a time per object, enqueue on a partitioned queue keyed by object ID. See `references/pattern-durable-objects.md`.
+
 ### Connecting to Conductor
 
-DBOS applications run without Conductor. Add it when the user asks for it, or for what it provides: workflow recovery across processes, observability, alerting, visualization, managing workflows from a console, or DBOS Transact Enterprise features such as suspending workflows and auto-upgrade. Conductor is either DBOS-hosted (https://console.dbos.dev) or self-hosted on the user's own infrastructure. The choice is the user's: if they haven't made it, ask, describing both neutrally (see `references/lifecycle-config.md`), and don't recommend either. Users who don't want workflow data to leave their infrastructure often self-host.
+DBOS applications run without Conductor. Add it when the user asks for it, or for what it provides: workflow recovery across processes, observability, alerting, visualization, managing workflows from a console, or DBOS Enterprise Extensions features such as suspending workflows and auto-upgrade. Conductor is either DBOS-hosted (https://console.dbos.dev) or self-hosted on the user's own infrastructure. The choice is the user's: if they haven't made it, ask, describing both neutrally (see `references/lifecycle-config.md`), and don't recommend either. Users who don't want workflow data to leave their infrastructure often self-host.
 
 Write the configuration so the same code works with either, leaving the choice to the environment:
 
@@ -124,6 +145,7 @@ config: DBOSConfig = {
 - Do NOT create/update global variables from workflows or steps
 - In `async def` code, use the `_async` variants of DBOS methods (`await DBOS.start_workflow_async(...)`, `send_async`, `recv_async`, `sleep_async`, `register_queue_async`, ...): many synchronous DBOS methods (such as `DBOS.sleep`, `DBOS.recv`, `DBOS.send`, `DBOS.set_event`, `DBOS.get_event`, and `DBOS.register_queue`) raise `RuntimeError` when called while an event loop is running
 - Register queues and create schedules AFTER `DBOS.launch()`; create datasources BEFORE it
+- Cancelling a workflow keeps it on its queue, and resuming re-enqueues it there: `resume_workflow` does not bypass queue limits (see `references/workflow-control.md`)
 - DBOS Enterprise Extensions features require `pip install "dbos[enterprise]"`: connecting to Conductor (`conductor_key`, or deploying to DBOS Cloud), auto-upgrade (`auto_upgrade`), suspending workflows (`suspend_mode`), external storage (`external_stores`), workflow archiving (`workflow_archive`, plus `"dbos-enterprise[archive]"`), and sharding (`sharding`, DBOS Enterprise plan only). They are entitled by the `conductor_key` in production; `transact_enterprise_key` is for development and testing only. Retention policies are set in the DBOS Console, not in code. See `references/enterprise-overview.md`
 - Do NOT set `enable_patching` (deprecated in 3.4): `DBOS.patch` and `DBOS.deprecate_patch` work without it. To let patched code recover older workflows, pin `application_version` or use auto-upgrade (see `references/advanced-patching.md`)
 
@@ -138,6 +160,7 @@ Read individual rule files for detailed explanations and examples:
 ```
 references/lifecycle-config.md
 references/workflow-determinism.md
+references/pattern-durable-objects.md
 references/queue-concurrency.md
 references/advanced-upgrading-v3.md
 references/advanced-shared-database.md

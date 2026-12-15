@@ -52,11 +52,11 @@ options: EnqueueOptions = {
     "workflow_id": "custom-id-123",
     "workflow_id_reuse_policy": "reject",   # or "return-existing" (default)
     "workflow_timeout": 300,
-    "deduplication_id": "user-123",         # not supported on partitioned queues
+    "deduplication_id": "user-123",         # unique across all partitions of a partitioned queue
     "duplication_policy": "return-existing", # singleton: attach to the existing workflow
     "priority": 1,
     "delay_seconds": 60,                    # Delay before becoming eligible
-    # "queue_partition_key": "user-123",    # required on partitioned queues (use instead of deduplication_id)
+    # "queue_partition_key": "user-123",    # required on partitioned queues
     "app_version": "1.0.0",                 # unset = dequeued by the latest version
     "authenticated_user": "alice",
     "authenticated_roles": ["admin"],
@@ -70,9 +70,11 @@ options: EnqueueOptions = {
 - Also available: `serialization_type` (see [advanced-serialization](advanced-serialization.md)) and `otel_context` (propagate an OpenTelemetry trace context).
 - `max_recovery_attempts` is not an enqueue option; set it on `@DBOS.workflow(max_recovery_attempts=...)`.
 
-### Enqueueing Class Methods
+- Called from workflow code, `enqueue` is a checkpointed step and the enqueued workflow becomes a child of the caller (see [client-setup](client-setup.md)).
 
-To enqueue a `@classmethod` workflow, set `class_name`; for a method on a configured instance, set both `class_name` and `instance_name` (the instance's `config_name`). The class and instance must be registered in the application that dequeues the workflow. Static methods need neither.
+### Enqueueing Class Methods and Durable Objects
+
+To enqueue a `@classmethod` workflow, set `class_name`; for a method on a configured instance, set both `class_name` and `instance_name` (the instance's `config_name`). The class and instance must be registered in the application that dequeues the workflow. Static methods need neither. For a [durable object](pattern-durable-objects.md) method, set `object_name` and `object_id` instead (they can't be combined with `class_name` / `instance_name`).
 
 ```python
 options: EnqueueOptions = {
@@ -82,6 +84,16 @@ options: EnqueueOptions = {
     "instance_name": "https://example.com",
 }
 handle = client.enqueue(options)
+
+# Durable object method: Agent.on_message on object "user-42", in its mailbox partition
+options: EnqueueOptions = {
+    "queue_name": "agent_mailbox",
+    "workflow_name": "Agent.on_message",
+    "object_name": "Agent",
+    "object_id": "user-42",
+    "queue_partition_key": "user-42",
+}
+handle = client.enqueue(options, "hello")
 ```
 
 ### Enqueue or Send Inside Your Own Transaction
@@ -142,6 +154,7 @@ result = handle.get_result()  # Only after commit
 
 - Pass a SQLAlchemy `Connection` or ORM `Session` on the **system** database; the write can't atomically span a separate app database.
 - You own the transaction: these methods don't begin, commit, roll back, or retry on DB errors.
+- Callable from a step or outside a workflow, but not from workflow code.
 - `enqueue_in_transaction` takes the same options as `enqueue`, except `duplication_policy="return-existing"` (raises `DBOSException`). Its handle exists immediately, but don't call `get_result()` before commit.
 - Messages are not visible to the destination workflow until commit.
 - No async variants; from async code, bridge with `await conn.run_sync(lambda sync_conn: client.send_in_transaction(sync_conn, dest, msg))` on an `AsyncConnection` inside `async with conn.begin()`.

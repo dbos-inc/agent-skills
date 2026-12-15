@@ -12,6 +12,7 @@ DBOS Enterprise Extensions add features to the open-source (MIT) `@dbos-inc/dbos
 | Feature | What it does | Where |
 |---------|--------------|-------|
 | Conductor access | Connect to DBOS Conductor | `lifecycle-config.md` |
+| Conductor client | Connect a `DBOSClient` through Conductor instead of the system database | `client-setup.md` |
 | Workflow retention | Delete old workflow history automatically | DBOS Console (below) |
 | Auto-upgrade | Move workflows from older application versions to the latest | `advanced-patching.md` |
 | Suspending workflows | Long sleeps and waits use no memory or queue capacity | `enterprise-suspend.md` |

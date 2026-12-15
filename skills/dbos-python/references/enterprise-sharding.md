@@ -82,6 +82,7 @@ Bulk methods (`DBOS.cancel_workflows`, `DBOS.send_bulk`) accept workflows under 
 
 - Queue deduplication and debouncing
 - Kafka consumers
+- Durable objects
 - Auto-upgrade
 - The `"reject"` workflow ID reuse policy, for workflows started inside another workflow
 - Workflow archiving

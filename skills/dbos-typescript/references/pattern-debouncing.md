@@ -2,7 +2,7 @@
 title: Debounce Workflows to Prevent Wasted Work
 impact: MEDIUM
 impactDescription: Prevents redundant workflow executions during rapid triggers
-tags: pattern, debounce, delay, efficiency
+tags: pattern, debounce, delay, efficiency, Debouncer, target, durable object
 ---
 
 ## Debounce Workflows to Prevent Wasted Work
@@ -51,6 +51,28 @@ Key behaviors:
 - `debounceTimeoutMs` sets a max wait time since the first trigger
 - When the workflow finally executes, it uses the **last** set of inputs
 - Once the debounce period expires and the workflow is released for execution, the next `debounce` call starts a new cycle for a new workflow execution
-- Workflows from `ConfiguredInstance` classes cannot be debounced
+- `startWorkflowParams` (such as `{ queueName, enqueueOptions }`) applies to every workflow the debouncer starts; `applicationName` debounces on behalf of another application sharing the system database
+
+### Debouncing Instance Methods
+
+To debounce a method of a `ConfiguredInstance` or a durable object, pass the method itself as `workflow` and the instance or durable object reference as `target`. Each debouncer debounces the method on one instance:
+
+```typescript
+import { Debouncer } from "@dbos-inc/dbos-sdk";
+
+function agentDebouncer(userID: string) {
+  return new Debouncer({
+    workflow: Agent.prototype.onMessage,
+    target: Agent.ref(userID),
+    startWorkflowParams: { queueName: "agent_mailbox", enqueueOptions: { queuePartitionKey: userID } },
+  });
+}
+
+async function onUserTyping(userID: string, draft: string) {
+  await agentDebouncer(userID).debounce("typing", 5000, draft);
+}
+```
+
+From a `DebouncerClient`, set `workflowClassName` and `workflowConfigName`, or `objectName` and `objectID`, in the workflow options (see `client-setup.md`).
 
 Reference: [Debouncing Workflows](https://docs.dbos.dev/typescript/tutorials/workflow-tutorial#debouncing-workflows)

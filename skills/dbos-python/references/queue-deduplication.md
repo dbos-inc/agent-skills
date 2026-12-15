@@ -39,10 +39,11 @@ def process_for_user(user_id: str):
 ```
 
 Deduplication behavior:
-- If a workflow with the same deduplication ID is `DELAYED`, `ENQUEUED`, or `PENDING`, new enqueue raises `DBOSQueueDeduplicatedError`
+- If a workflow with the same deduplication ID is `DELAYED`, `ENQUEUED`, `SUSPENDED`, or `PENDING`, new enqueue raises `DBOSQueueDeduplicatedError`
 - Once the workflow completes, a new workflow with the same ID can be enqueued
 - Deduplication is per-queue (same ID can exist in different queues)
-- Deduplication is not supported on partitioned queues
+- On a partitioned queue, deduplication IDs are unique across all partitions
+- Not supported on a sharded system database
 
 Use cases:
 - One active task per user

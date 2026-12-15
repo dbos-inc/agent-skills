@@ -7,7 +7,9 @@ tags: classes, dbos_class, instance, oop
 
 ## Use DBOS Decorators with Classes
 
-DBOS decorators work with class methods. Workflow classes must inherit from `DBOSConfiguredInstance`.
+Static methods and class methods of any class can be workflows and steps; a class containing workflows must be decorated with `@DBOS.dbos_class()`. To make an **instance method** a workflow, the class must also inherit from `DBOSConfiguredInstance`.
+
+Configured instances are for a fixed set of objects created at startup (one per URL, tenant, or config). For long-lived entities created on demand that keep state in Postgres (AI agents, user sessions, carts), use durable objects instead (see [pattern-durable-objects](pattern-durable-objects.md)).
 
 **Incorrect (missing class setup):**
 
@@ -64,6 +66,6 @@ Requirements:
 - `config_name` must be unique and passed to `super().__init__()`
 - All instances must be created before `DBOS.launch()`
 
-Steps can be added to any class without these requirements.
+Steps can be added to any class without these requirements. Workflows on configured instances can't be scheduled; they can be debounced by passing the instance as the first argument of `debounce` (see [pattern-debouncing](pattern-debouncing.md)), and enqueued from a client with `class_name` and `instance_name` (see [client-enqueue](client-enqueue.md)).
 
-Reference: [Python Classes](https://docs.dbos.dev/python/tutorials/classes)
+Reference: [Workflows in Classes](https://docs.dbos.dev/python/tutorials/workflow-tutorial#workflows-in-classes)

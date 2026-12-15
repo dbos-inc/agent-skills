@@ -50,14 +50,14 @@ Scheduled workflows are automatically enqueued to their owning application's lat
 ```typescript
 const active = await DBOS.listWorkflows({
   applicationVersion: "1.0.0",
-  status: ["ENQUEUED", "DELAYED", "PENDING"],
+  status: ["ENQUEUED", "DELAYED", "SUSPENDED", "PENDING"],
 });
 if (active.length === 0) {
   console.log("Safe to retire version 1.0.0");
 }
 ```
 
-To skip the drain, patch every breaking change and enable auto-upgrade (5.4+, DBOS Transact Enterprise): DBOS then moves workflows left on older versions to the latest version (see `advanced-patching.md`).
+To skip the drain, patch every breaking change and enable auto-upgrade (5.4+, DBOS Enterprise Extensions): DBOS then moves workflows left on older versions to the latest version (see `advanced-patching.md`).
 
 ### Version Management APIs
 

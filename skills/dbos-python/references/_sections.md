@@ -26,7 +26,7 @@ This file defines the rule categories for DBOS Python best practices. Rules are 
 
 ## 6. Pattern (pattern)
 **Impact:** MEDIUM
-**Description:** Common patterns including idempotency, scheduled workflows, debouncing, and classes.
+**Description:** Common patterns including idempotency, scheduled workflows, debouncing, classes, and durable objects for stateful entities such as AI agents.
 
 ## 7. Testing (test)
 **Impact:** LOW-MEDIUM
@@ -34,7 +34,7 @@ This file defines the rule categories for DBOS Python best practices. Rules are 
 
 ## 8. Client (client)
 **Impact:** MEDIUM
-**Description:** DBOSClient for interacting with DBOS from external applications.
+**Description:** DBOSClient for interacting with DBOS from external applications or other DBOS applications' workflows, directly or through Conductor.
 
 ## 9. Advanced (advanced)
 **Impact:** LOW

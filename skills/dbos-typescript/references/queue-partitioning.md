@@ -68,4 +68,6 @@ Rules:
 
 **Warning:** Setting any partition limit at runtime (e.g., `queue.setPartitionConcurrency(1)`) partitions the queue; clearing all of them unpartitions it. Workflows already enqueued without a partition key are not dequeued until the queue is unpartitioned.
 
+Partitioned queues with `partitionConcurrency: 1` keyed by entity ID are the "mailbox" pattern for durable objects (see `pattern-durable-objects.md`). Schedules can enqueue on a partitioned queue with `queuePartitionKey` (see `pattern-scheduled.md`).
+
 Reference: [Partitioning Queues](https://docs.dbos.dev/typescript/tutorials/queue-tutorial#partitioning-queues)
