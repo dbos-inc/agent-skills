@@ -40,3 +40,7 @@ on their filename prefix.
 ## 9. Advanced (advanced)
 **Impact:** LOW
 **Description:** Workflow versioning, patching, serialization, cross-language interoperability, sharing a system database between applications, and Kotlin extensions.
+
+## 10. Enterprise (enterprise)
+**Impact:** MEDIUM
+**Description:** DBOS Enterprise Extensions: installation and keys, feature availability in Java, and workflow retention.

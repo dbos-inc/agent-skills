@@ -39,3 +39,7 @@ This file defines the rule categories for DBOS TypeScript best practices. Rules 
 ## 9. Advanced (advanced)
 **Impact:** LOW
 **Description:** Workflow versioning, patching, auto-upgrade, serialization, safe code upgrades, upgrading from DBOS 4.x to 5.0, and sharing a system database between applications.
+
+## 10. Enterprise (enterprise)
+**Impact:** MEDIUM
+**Description:** DBOS Enterprise Extensions: installation and keys, workflow retention, suspending workflows, external storage, workflow archiving, and sharding.

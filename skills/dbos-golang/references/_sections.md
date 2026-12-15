@@ -39,3 +39,7 @@ This file defines the rule categories for DBOS Go best practices. Rules are auto
 ## 9. Advanced (advanced)
 **Impact:** LOW
 **Description:** Workflow versioning, patching, auto-upgrade, safe code upgrades, cross-language interop, and sharing a system database between applications.
+
+## 10. Enterprise (enterprise)
+**Impact:** MEDIUM
+**Description:** DBOS Enterprise Extensions: installation and keys, workflow retention, suspending workflows, and sharding.

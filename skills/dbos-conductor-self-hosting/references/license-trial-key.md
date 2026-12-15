@@ -35,9 +35,9 @@ config: DBOSConfig = {
 export DBOS_CONDUCTOR_LICENSE_KEY="<trial license key>"
 
 # Option 2: create it with dbosctl, logged in as a user on a DBOS-managed profile
-dbosctl config set managed --managed
-dbosctl login --profile managed
-export DBOS_CONDUCTOR_LICENSE_KEY="$(dbosctl license-key create --profile managed)"
+dbosctl config set dbos --managed
+dbosctl login --profile dbos
+export DBOS_CONDUCTOR_LICENSE_KEY="$(dbosctl license-key create --profile dbos)"
 ```
 
 ```yaml

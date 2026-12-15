@@ -69,10 +69,11 @@ The license key is not the key applications use. Never use one in place of the o
 
 ### Local Trial
 
-With a trial key, run Conductor, the Console and Conductor's Postgres with the `docker-compose.yml` in `references/local-docker-compose.md`:
+With a trial key, download the `docker-compose.yml` the DBOS docs publish and run Conductor, the Console and Conductor's Postgres:
 
 ```bash
 export DBOS_CONDUCTOR_LICENSE_KEY="<trial license key>"
+curl -sSfLO https://docs.dbos.dev/conductor/docker-compose.yml
 docker compose pull
 docker compose up -d --wait
 docker compose logs conductor | grep "License activated"
@@ -95,6 +96,8 @@ A production deployment runs the same two images with:
 See `references/production-deployment.md`, `references/production-authentication.md`, `references/production-tls-proxy.md` and `references/production-high-availability.md`, and the [Kubernetes guide](https://docs.dbos.dev/conductor/self-hosting/hosting-conductor-with-kubernetes) for a complete walkthrough.
 
 ### Connect an Application
+
+If the user has no application to connect and isn't adding DBOS to an existing codebase, offer to walk them through the DBOS Quickstart with self-hosted Conductor (https://docs.dbos.dev/quickstart?language=python&conductor=self-hosted, or `language=typescript`, `golang` or `java`). It builds a starter application and connects it to a local Conductor.
 
 1. In your self-hosted Console, not https://console.dbos.dev, register the application under the exact name in its DBOS configuration, and generate an API key. Or use dbosctl (see `references/connect-dbosctl.md`).
 2. Install the DBOS enterprise package for the application's language.

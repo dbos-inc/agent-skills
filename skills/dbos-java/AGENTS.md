@@ -4,7 +4,7 @@
 
 ## Overview
 
-DBOS Java SDK for building reliable, fault-tolerant applications with durable workflows. Use this skill when writing Java or Kotlin code with DBOS, creating workflows and steps, using queues, integrating DBOS with Spring Boot, using DBOSClient from external applications, or building JVM applications that need to be resilient to failures.
+DBOS Java SDK for building reliable, fault-tolerant applications with durable workflows. Use this skill when starting a new DBOS application, writing Java or Kotlin code with DBOS, creating workflows and steps, using queues, integrating DBOS with Spring Boot, using DBOSClient from external applications, using DBOS Enterprise Extensions (transact-enterprise, suspending workflows, retention policies), or building JVM applications that need to be resilient to failures.
 
 ## Structure
 
@@ -35,6 +35,7 @@ dbos-java/
 | 7 | Testing | LOW-MEDIUM | `test-` |
 | 8 | Client | MEDIUM | `client-` |
 | 9 | Advanced | LOW | `advanced-` |
+| 10 | Enterprise | MEDIUM | `enterprise-` |
 
 Reference files are named `{prefix}-{topic}.md` (e.g., `query-missing-indexes.md`).
 
@@ -56,6 +57,9 @@ Reference files are named `{prefix}-{topic}.md` (e.g., `query-missing-indexes.md
 - `references/comm-events.md`
 - `references/comm-messages.md`
 - `references/comm-streaming.md`
+
+**Enterprise** (`enterprise-`):
+- `references/enterprise-overview.md`
 
 **Lifecycle** (`lifecycle-`):
 - `references/lifecycle-config.md`
@@ -98,4 +102,4 @@ Reference files are named `{prefix}-{topic}.md` (e.g., `query-missing-indexes.md
 
 ---
 
-*38 reference files across 9 categories*
+*39 reference files across 10 categories*

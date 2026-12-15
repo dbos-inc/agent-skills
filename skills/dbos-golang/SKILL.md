@@ -1,6 +1,6 @@
 ---
 name: dbos-golang
-description: DBOS Go SDK for building reliable, fault-tolerant applications with durable workflows. Use this skill when writing Go code with DBOS, creating workflows and steps, using queues, using the DBOS Client from external applications, or building Go applications that need to be resilient to failures.
+description: DBOS Go SDK for building reliable, fault-tolerant applications with durable workflows. Use this skill when starting a new DBOS application, writing Go code with DBOS, creating workflows and steps, using queues, using the DBOS Client from external applications, using DBOS Enterprise Extensions (suspending workflows, sharding, retention policies, dbos-enterprise-go), or building Go applications that need to be resilient to failures.
 license: MIT
 metadata:
   author: dbos
@@ -17,6 +17,7 @@ Guide for building reliable, fault-tolerant Go applications with DBOS durable wo
 ## When to Apply
 
 Reference these guidelines when:
+- Starting a new DBOS application
 - Adding DBOS to existing Go code
 - Creating workflows and steps
 - Running database transactions durably through datasources
@@ -25,6 +26,18 @@ Reference these guidelines when:
 - Configuring and launching DBOS applications
 - Using the DBOS Client from external applications
 - Testing DBOS applications
+- Using DBOS Enterprise Extensions: suspending workflows, sharding, retention
+
+## Starting a New Application
+
+If the user isn't adding DBOS to an existing codebase, offer to walk them through the DBOS Quickstart (https://docs.dbos.dev/quickstart?language=golang) instead of writing an application from scratch. It starts from a starter application that already configures and launches DBOS:
+
+```bash
+git clone https://github.com/dbos-inc/dbos-demo-apps.git
+cd dbos-demo-apps/golang/dbos-go-starter
+```
+
+To follow its steps yourself, read the Go section of https://docs.dbos.dev/quickstart.md. If the user asked for a specific application, build it on the starter application instead of pausing for the quickstart.
 
 ## Rule Categories by Priority
 
@@ -39,6 +52,7 @@ Reference these guidelines when:
 | 7 | Testing | LOW-MEDIUM | `test-` |
 | 8 | Client | MEDIUM | `client-` |
 | 9 | Advanced | LOW | `advanced-` |
+| 10 | Enterprise | MEDIUM | `enterprise-` |
 
 ## Critical Rules
 
@@ -50,11 +64,13 @@ Install the DBOS Go module (v1):
 go get github.com/dbos-inc/dbos-transact-golang/dbos@latest
 ```
 
-Connecting to DBOS Conductor (setting `ConductorAPIKey`, or running in DBOS Cloud) and auto-upgrading workflows (`AutoUpgrade` in `dbos.Config`, or `dbos.WithAutoUpgrade(true)` at registration) require DBOS Enterprise for Go, at the same minor version as the core module (`go get go.dbos.dev/dbos-enterprise-go@v1.8.0`), with a blank import anywhere in the program; otherwise `dbos.NewContext` (or `dbos.Launch`, for a workflow enrolled with `WithAutoUpgrade`) fails with an initialization error:
+DBOS Enterprise Extensions features (connecting to DBOS Conductor by setting `ConductorAPIKey` or running in DBOS Cloud; auto-upgrading workflows with `AutoUpgrade` in `dbos.Config` or `dbos.WithAutoUpgrade(true)` at registration; suspending workflows with `SuspendMode`; sharding with `Sharding`, DBOS Enterprise plan only) require DBOS Enterprise for Go, at the same minor version as the core module (`go get go.dbos.dev/dbos-enterprise-go@v1.8.0`), with a blank import anywhere in the program; otherwise `dbos.NewContext` (or `dbos.Launch`, for a workflow enrolled with `WithAutoUpgrade`) fails with an initialization error:
 
 ```go
 import _ "go.dbos.dev/dbos-enterprise-go"
 ```
+
+All but Conductor access also need an entitled key: `ConductorAPIKey` in production, or `TransactEnterpriseKey` for development and testing only. Retention policies are set in the DBOS Console, not in code. See `references/enterprise-overview.md`.
 
 ### DBOS Configuration and Launch
 

@@ -92,4 +92,4 @@ You own the transaction: `Enqueue` neither commits nor rolls back, and the handl
 
 Always call `dbos.Shutdown(client, timeout)` when done.
 
-Reference: [DBOS Client Enqueue](https://docs.dbos.dev/golang/reference/client#enqueue)
+Reference: [DBOS Client Enqueue](https://docs.dbos.dev/golang/reference/methods#enqueue)

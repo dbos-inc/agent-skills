@@ -89,4 +89,6 @@ err := dbos.Send(client, workflowID, orderID, "orders", dbos.WithSendTransaction
 tx.Commit(ctx)
 ```
 
+For long waits, pass `dbos.WithRecvSuspend()` to `Recv` so the workflow is suspended until a message arrives or the timeout expires; return the `dbos.ErrWorkflowSuspended` error it produces (DBOS Enterprise Extensions, see [enterprise-suspend.md](enterprise-suspend.md)).
+
 Reference: [Workflow Messaging and Notifications](https://docs.dbos.dev/golang/tutorials/workflow-communication#workflow-messaging-and-notifications)

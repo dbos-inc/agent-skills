@@ -39,3 +39,7 @@ This file defines the rule categories for DBOS Python best practices. Rules are 
 ## 9. Advanced (advanced)
 **Impact:** LOW
 **Description:** Async workflows, serialization, workflow versioning, patching, auto-upgrade, code upgrades, upgrading from DBOS 2.x to 3.x, and sharing a system database between applications.
+
+## 10. Enterprise (enterprise)
+**Impact:** MEDIUM
+**Description:** DBOS Enterprise Extensions: installation and keys, workflow retention, suspending workflows, external storage, workflow archiving, and sharding.

@@ -84,4 +84,6 @@ await DBOS.send(workflowID, message, "topic", eventId);
 
 To send a message atomically with your own database writes (committed or rolled back together), use `client.sendInTransaction(pg, workflowID, message, topic, idempotencyKey)` with a `node-postgres` client in an open transaction on the system database (see `client-enqueue.md`). The message is not visible to the workflow until you commit.
 
+For long waits, `DBOS.recv(topic, { timeoutSeconds, suspend: true })` suspends the workflow until a message arrives or the timeout passes, instead of keeping it in memory (DBOS Enterprise Extensions, see `enterprise-suspend.md`).
+
 Reference: [Workflow Messaging](https://docs.dbos.dev/typescript/tutorials/workflow-communication#workflow-messaging-and-notifications)

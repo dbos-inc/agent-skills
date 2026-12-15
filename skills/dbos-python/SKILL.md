@@ -1,6 +1,6 @@
 ---
 name: dbos-python
-description: DBOS Python SDK (3.x) for building reliable, fault-tolerant applications with durable workflows. Use this skill when writing Python code with DBOS, creating workflows and steps, using queues, datasource transactions, or schedules, using DBOSClient from external applications, upgrading DBOS Python 2.x code to 3.x, or building applications that need to be resilient to failures.
+description: DBOS Python SDK (3.x) for building reliable, fault-tolerant applications with durable workflows. Use this skill when starting a new DBOS application, writing Python code with DBOS, creating workflows and steps, using queues, datasource transactions, or schedules, using DBOSClient from external applications, upgrading DBOS Python 2.x code to 3.x, using DBOS Enterprise Extensions (suspending workflows, external storage for large objects, workflow archiving to Parquet, sharding, retention policies, dbos[enterprise]), or building applications that need to be resilient to failures.
 license: MIT
 metadata:
   author: dbos
@@ -17,6 +17,7 @@ Guide for building reliable, fault-tolerant Python applications with DBOS durabl
 ## When to Apply
 
 Reference these guidelines when:
+- Starting a new DBOS application
 - Adding DBOS to existing Python code
 - Creating workflows and steps
 - Using queues for concurrency control
@@ -25,6 +26,21 @@ Reference these guidelines when:
 - Using DBOSClient from external applications
 - Testing DBOS applications
 - Upgrading DBOS Python 2.x code to 3.x
+- Using DBOS Enterprise Extensions: suspending workflows, external storage, workflow archiving, sharding, retention
+
+## Starting a New Application
+
+If the user isn't adding DBOS to an existing codebase, offer to walk them through the DBOS Quickstart (https://docs.dbos.dev/quickstart?language=python) instead of writing an application from scratch. It starts from a starter application that already configures and launches DBOS:
+
+```bash
+python3 -m venv dbos-app-starter/.venv
+cd dbos-app-starter
+source .venv/bin/activate
+pip install dbos 'fastapi[standard]'
+dbos init --template dbos-app-starter
+```
+
+To follow its steps yourself, read the Python section of https://docs.dbos.dev/quickstart.md. If the user asked for a specific application, build it on the starter application instead of pausing for the quickstart.
 
 ## Rule Categories by Priority
 
@@ -39,6 +55,7 @@ Reference these guidelines when:
 | 7 | Testing | LOW-MEDIUM | `test-` |
 | 8 | Client | MEDIUM | `client-` |
 | 9 | Advanced | LOW | `advanced-` |
+| 10 | Enterprise | MEDIUM | `enterprise-` |
 
 ## Critical Rules
 
@@ -107,7 +124,7 @@ config: DBOSConfig = {
 - Do NOT create/update global variables from workflows or steps
 - In `async def` code, use the `_async` variants of DBOS methods (`await DBOS.start_workflow_async(...)`, `send_async`, `recv_async`, `sleep_async`, `register_queue_async`, ...): many synchronous DBOS methods (such as `DBOS.sleep`, `DBOS.recv`, `DBOS.send`, `DBOS.set_event`, `DBOS.get_event`, and `DBOS.register_queue`) raise `RuntimeError` when called while an event loop is running
 - Register queues and create schedules AFTER `DBOS.launch()`; create datasources BEFORE it
-- Connecting to DBOS Conductor (`conductor_key`, or deploying to DBOS Cloud), and auto-upgrade (`auto_upgrade`) require `pip install "dbos[enterprise]"`; auto-upgrade also needs an entitled key (`conductor_key`, or `transact_enterprise_key` in development). See `references/lifecycle-config.md`
+- DBOS Enterprise Extensions features require `pip install "dbos[enterprise]"`: connecting to Conductor (`conductor_key`, or deploying to DBOS Cloud), auto-upgrade (`auto_upgrade`), suspending workflows (`suspend_mode`), external storage (`external_stores`), workflow archiving (`workflow_archive`, plus `"dbos-enterprise[archive]"`), and sharding (`sharding`, DBOS Enterprise plan only). They are entitled by the `conductor_key` in production; `transact_enterprise_key` is for development and testing only. Retention policies are set in the DBOS Console, not in code. See `references/enterprise-overview.md`
 - Do NOT set `enable_patching` (deprecated in 3.4): `DBOS.patch` and `DBOS.deprecate_patch` work without it. To let patched code recover older workflows, pin `application_version` or use auto-upgrade (see `references/advanced-patching.md`)
 
 ### Removed in DBOS 3.0 (never generate these)
