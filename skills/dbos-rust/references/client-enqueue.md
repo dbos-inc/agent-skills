@@ -40,4 +40,6 @@ async fn enqueue_order(client: &Client) -> dbos::Result<String> {
 }
 ```
 
+Called in a workflow body, `enqueue` starts a child workflow, recorded in the parent so a recovery doesn't enqueue it twice.
+
 A client also has `send`, `get_event`, `read_stream`, `list_workflows`, `cancel`/`resume`/`fork`/`rewind`/`delete`, queue and schedule management.

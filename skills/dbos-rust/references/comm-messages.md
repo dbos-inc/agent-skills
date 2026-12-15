@@ -62,4 +62,4 @@ async fn payment_webhook(dbos: &DBOS, workflow_id: &str, status: &str) -> dbos::
 }
 ```
 
-`recv` is workflow-body only. `send_bulk` sends many messages in one transaction.
+`recv` is workflow-body only. `send_bulk` sends many messages in one transaction. For long waits in many workflows, `dbos::recv_suspend` takes the workflow out of memory until the message arrives (see [enterprise-suspend.md](enterprise-suspend.md)).

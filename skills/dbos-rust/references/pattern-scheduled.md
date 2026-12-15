@@ -56,4 +56,4 @@ async fn nightly_report(input: ScheduledWorkflowInput<ReportContext>) -> dbos::R
 }
 ```
 
-Manage schedules with `pause_schedule`, `resume_schedule`, `update_schedule` (`ScheduleChange`), `list_schedules`, `get_schedule`, `delete_schedule`; run missed ticks with `backfill_schedule`, or one now with `trigger_schedule`. `apply_schedules`, `backfill_schedule` and `trigger_schedule` can't be called from a workflow. Set `automatic_backfill` to run missed ticks on startup, and `queue_name` to run ticks on a registered queue.
+Manage schedules with `pause_schedule`, `resume_schedule`, `update_schedule` (`ScheduleChange`), `list_schedules`, `get_schedule`, `delete_schedule`; run missed ticks with `backfill_schedule`, or one now with `trigger_schedule`. `apply_schedules`, `backfill_schedule` and `trigger_schedule` can't be called from a workflow; a `Client`'s `backfill_schedule` and `trigger_schedule` can be called from a step, not from the workflow body. Set `automatic_backfill` to run missed ticks on startup, and `queue_name` to run ticks on a registered queue.

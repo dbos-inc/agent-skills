@@ -7,7 +7,7 @@ tags: workflow, constraints, step, rules
 
 ## Follow Workflow Constraints
 
-A step is a leaf: only its result is recorded. Starting or enqueueing a workflow, `dbos::recv`, `dbos::set_event`, `dbos::patch` and a debouncer's `debounce` inside a step fail with `Error::InsideStep`. Make those calls from the workflow body. Calls like `dbos::send`, `get_event`, `write_stream` and `list_workflows` run plainly inside a step, as part of it, so they happen again if the step is retried.
+A step is a leaf: only its result is recorded. Starting or enqueueing a workflow, `dbos::recv`, `dbos::set_event`, `dbos::patch` and a debouncer's `debounce` inside a step fail with `Error::InsideStep`. Make those calls from the workflow body. Calls like `dbos::send`, `get_event`, `write_stream` and `list_workflows` run plainly inside a step, as part of it, so they happen again if the step is retried. `Client` calls follow the same split: steps of their own in a workflow body, plain calls inside a step. `dbos::load_external_object` is the reverse, and only works inside a step (see [enterprise-external-storage.md](enterprise-external-storage.md)).
 
 **Incorrect (workflow operations inside a step):**
 

@@ -73,4 +73,6 @@ Supported in a workflow body: `tokio::join!`, `futures::join!`, `futures::future
 
 `select_step!` branches are each exactly one DBOS call (a step, `dbos::sleep`, `recv`, `get_event`, a handle's `result()`). It refuses `if` guards, `else`, `biased;` and fewer than two branches at compile time, and polls branches in source order. A losing step records nothing; a losing `result()` leaves the child running. `start` and `run` are refused as branches by type: start the child before the race and race its `result()`.
 
+`Client` calls in a workflow body are DBOS calls, under the same rules: build and await them in the body, and don't race or spawn them. The suspending calls (`dbos::sleep_suspend`, `dbos::recv_suspend`, a handle's `result_suspend`, `dbos::select_workflow_suspend`) must each be awaited on their own: `select_step!` refuses them at compile time, and in a join a suspension would drop the other branches. To wait for the first of several workflows without staying in memory, use `select_workflow_suspend` (see [enterprise-suspend.md](enterprise-suspend.md)).
+
 There is no durable completion-order stream yet: run such fan-outs as child workflows on a queue, or sequentially. Inside a step, plain races, timeouts and spawns are fine, but a DBOS call spawned from a step fails.

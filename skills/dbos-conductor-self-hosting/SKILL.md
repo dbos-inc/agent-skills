@@ -23,7 +23,7 @@ Reference these guidelines when:
 - Deploying Conductor to production on Kubernetes, ECS, Cloud Run, Nomad or VMs
 - Getting a trial license key, or a production license key
 - Configuring OAuth, TLS and a reverse proxy, or high availability for Conductor
-- Connecting a DBOS application (Python, TypeScript, Go or Java) or dbosctl to a self-hosted Conductor
+- Connecting a DBOS application (Python, TypeScript, Go, Java or Rust) or dbosctl to a self-hosted Conductor
 - Upgrading Conductor and the Console
 - Debugging a Conductor that exits at startup, or an application that never shows as connected
 
@@ -113,7 +113,7 @@ config: DBOSConfig = {
 }
 ```
 
-Without `conductor_url`, the application connects to DBOS-hosted Conductor instead, where a self-hosted API key is not valid. See `references/connect-applications.md` for TypeScript, Go and Java. DBOS for Rust does not support Conductor yet.
+Without `conductor_url`, the application connects to DBOS-hosted Conductor instead, where a self-hosted API key is not valid. See `references/connect-applications.md` for TypeScript, Go, Java and Rust.
 
 ### Key Constraints
 

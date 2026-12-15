@@ -4,7 +4,7 @@
 
 ## Overview
 
-DBOS Rust SDK (the dbos crate) for building reliable, fault-tolerant applications with durable workflows. Use this skill when starting a new DBOS application, writing Rust code with DBOS, creating workflows and steps, using queues, using the DBOS Client from external applications, or building Rust applications that need to be resilient to failures.
+DBOS Rust SDK (the dbos crate) for building reliable, fault-tolerant applications with durable workflows. Use this skill when starting a new DBOS application, writing Rust code with DBOS, creating workflows and steps, using queues, using the DBOS Client from external applications, connecting to DBOS Conductor, using DBOS Enterprise Extensions (the dbos-enterprise crate), or building Rust applications that need to be resilient to failures.
 
 ## Structure
 
@@ -35,6 +35,7 @@ dbos-rust/
 | 7 | Testing | LOW-MEDIUM | `test-` |
 | 8 | Client | MEDIUM | `client-` |
 | 9 | Advanced | LOW | `advanced-` |
+| 10 | Enterprise | MEDIUM | `enterprise-` |
 
 Reference files are named `{prefix}-{topic}.md` (e.g., `query-missing-indexes.md`).
 
@@ -56,6 +57,11 @@ Reference files are named `{prefix}-{topic}.md` (e.g., `query-missing-indexes.md
 - `references/comm-events.md`
 - `references/comm-messages.md`
 - `references/comm-streaming.md`
+
+**Enterprise** (`enterprise-`):
+- `references/enterprise-external-storage.md`
+- `references/enterprise-overview.md`
+- `references/enterprise-suspend.md`
 
 **Lifecycle** (`lifecycle-`):
 - `references/lifecycle-config.md`
@@ -99,4 +105,4 @@ Reference files are named `{prefix}-{topic}.md` (e.g., `query-missing-indexes.md
 
 ---
 
-*39 reference files across 9 categories*
+*42 reference files across 10 categories*

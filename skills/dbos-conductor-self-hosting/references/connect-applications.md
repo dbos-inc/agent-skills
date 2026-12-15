@@ -75,7 +75,14 @@ DBOSConfig config = DBOSConfig.defaults("my-app")
     .withConductorDomain(System.getenv("DBOS_CONDUCTOR_URL"));
 ```
 
-DBOS for Rust does not support Conductor yet.
+Rust (0.7+) needs the `dbos-enterprise` crate at exactly the same version as `dbos`, registered in the `Config`:
+
+```rust
+let mut config = dbos::Config::from_env("my-app");
+config.conductor_key = std::env::var("DBOS_CONDUCTOR_KEY").ok();
+config.conductor_url = std::env::var("DBOS_CONDUCTOR_URL").ok();
+config.enterprise = Some(dbos_enterprise::enterprise());
+```
 
 Registering and creating the key:
 - In your self-hosted Console (http://localhost for the local trial, your Console's address in production), register the application, then generate an API key. Not at https://console.dbos.dev
@@ -90,6 +97,6 @@ The URL:
 
 Once connected, the application shows as available in the self-hosted Console and in `dbosctl app list`.
 
-A DBOS client can also reach a connected application through self-hosted Conductor instead of its system database (Python 3.8+, TypeScript 5.8+; requires the Enterprise Extensions package and a self-hosted Conductor release newer than 0.22.0, which can relay client requests). Pass the API key, the application name, and the same WebSocket URL: `DBOSClient(conductor_key=..., application_name="my-app", conductor_url=...)` in Python, or `DBOSClient.create({ conductorKey, applicationName: "my-app", conductorURL })` in TypeScript. The key needs `application.read` and `application.write` on the application.
+A DBOS client can also reach a connected application through self-hosted Conductor instead of its system database (Python 3.8+, TypeScript 5.8+, Rust 0.7+; requires the Enterprise Extensions package and a self-hosted Conductor release newer than 0.22.0, which can relay client requests). Pass the API key, the application name, and the same WebSocket URL: `DBOSClient(conductor_key=..., application_name="my-app", conductor_url=...)` in Python, `DBOSClient.create({ conductorKey, applicationName: "my-app", conductorURL })` in TypeScript, or in Rust a `ClientConnection::Conductor` whose `ClientConductor` has its `url` set. The key needs `application.read` and `application.write` on the application.
 
 Reference: [Self-Hosting Guide: Connecting Applications](https://docs.dbos.dev/conductor/self-hosting/hosting-conductor#connecting-applications)

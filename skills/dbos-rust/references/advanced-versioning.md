@@ -28,17 +28,16 @@ fn release_config() -> Config {
 }
 
 async fn old_version_drained(dbos: &DBOS, old_version: &str) -> dbos::Result<bool> {
-    use dbos::sysdb::types::{WorkflowFilter, WorkflowStatus};
+    use dbos::{WorkflowFilter, WorkflowState};
     let filter = WorkflowFilter {
         app_versions: vec![old_version],
-        status: vec![
-            WorkflowStatus::Pending,
-            WorkflowStatus::Enqueued,
-            WorkflowStatus::Delayed,
-        ],
+        // Pending, enqueued, delayed and suspended.
+        status: WorkflowState::ACTIVE.to_vec(),
         limit: Some(1),
         ..WorkflowFilter::default()
     };
     Ok(dbos.list_workflows(&filter).await?.is_empty())
 }
 ```
+
+Instead of waiting for old workflows to finish, [auto-upgrade](advanced-patching.md#auto-upgrade) can move them to the latest version, if every change to their steps is patched.

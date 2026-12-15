@@ -35,3 +35,5 @@ async fn reminder_workflow(input: Reminder) -> dbos::Result<String> {
     step("run_task", || run_task(&input.task)).await
 }
 ```
+
+A workflow in `dbos::sleep` stays in memory. For many workflows with long sleeps, `dbos::sleep_suspend` takes them out of memory until they wake (see [enterprise-suspend.md](enterprise-suspend.md)).

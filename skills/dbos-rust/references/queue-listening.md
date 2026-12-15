@@ -7,7 +7,7 @@ tags: queue, listen, worker, config
 
 ## Control Which Queues a Worker Listens To
 
-By default a process dequeues from every queue its application owns. Set `config.listen_queues = Some(vec![..])` to limit it, or `Some(vec![])` for a process that enqueues but never runs queued work. DBOS's internal queue (resumed and forked workflows) is always dequeued.
+By default a process dequeues from every queue its application owns. Set `config.listen_queues = Some(vec![..])` to limit it, or `Some(vec![])` for a process that enqueues but never runs queued work. DBOS's internal queue is always dequeued: it holds resumed, rewound and forked workflows that were never on a queue of their own.
 
 **Incorrect (one config for every machine):**
 

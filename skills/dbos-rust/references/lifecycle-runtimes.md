@@ -13,7 +13,7 @@ DBOS spawns its background tasks and sets timers on the runtime its Cargo featur
 
 ```toml
 # No runtime feature: does not build.
-dbos = { version = "0.6", default-features = false }
+dbos = { version = "0.7", default-features = false }
 ```
 
 **Correct (smol, with engine and macros kept):**
@@ -60,7 +60,16 @@ The `Cargo.toml` for the correct example:
 
 ```toml
 [dependencies]
-dbos = { version = "0.6", default-features = false, features = ["engine", "macros", "runtime-smol"] }
+dbos = { version = "0.7", default-features = false, features = ["engine", "macros", "runtime-smol"] }
+smol = "2"
+```
+
+The `dbos-enterprise` crate has the same three `runtime-*` features, also with `runtime-tokio` as the default. If the application uses it, select the same runtime on both crates:
+
+```toml
+[dependencies]
+dbos = { version = "0.7", default-features = false, features = ["engine", "macros", "runtime-smol"] }
+dbos-enterprise = { version = "0.7", default-features = false, features = ["runtime-smol"] }
 smol = "2"
 ```
 
