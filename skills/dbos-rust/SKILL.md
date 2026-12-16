@@ -160,7 +160,7 @@ Inputs, outputs and error types must implement `serde::Serialize` and `serde::De
 - Do NOT modify global variables from workflows or steps
 - Starting a workflow with an ID already in use returns the existing workflow by default; set `workflow_id_reuse_policy: WorkflowIdReusePolicy::Reject` to get `dbos::sysdb::Error::WorkflowIdInUse` instead (see `references/pattern-idempotency.md`)
 - A recovery that makes different DBOS calls from the ones recorded ends the workflow `ERROR`, at once: branch changes to a workflow's steps with `dbos::patch`, or give the release a new app version
-- A panic in a workflow does not crash the process: the workflow stays `PENDING`, like a crash, and is recovered on the next launch
+- A panic in a workflow or its step doesn't crash the process: the workflow ends `ERROR` with `Error::WorkflowPanic` and isn't recovered, and the step isn't retried
 - Steps are at-least-once and there is no transactional step: make database writes in steps idempotent
 
 ## How to Use

@@ -124,7 +124,8 @@ Code changes:
 - A client's database settings (`max_connections`, `schema`, ...) move from `ClientConfig` to `ClientDatabase`, in `ClientConfig::connection` (see [client-setup.md](client-setup.md)).
 - End a `Config` literal with `..Config::from_env(..)` or `..Config::new(..)`, and a `WorkflowOptions` literal with `..WorkflowOptions::default()`: both have new fields.
 - `launch` and `Client::connect` refuse a `max_connections` below the minimum (above).
-- A recovery that finds different steps from those recorded ends the workflow `ERROR`, instead of leaving it `PENDING` to be retried.
+- These now end a workflow `ERROR`, where 0.6 left it `PENDING` to be recovered again: a recovery that finds different steps from those recorded, a panic in the workflow or a step (`Error::WorkflowPanic`), and a returned database failure other than a lost connection or a conflict. Fix the cause, then `rewind` or `fork` the workflow.
+- Awaiting a workflow that panicked returns `Error::WorkflowPanic`, instead of panicking in the awaiting task.
 
 Upgrading a fleet:
 
