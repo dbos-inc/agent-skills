@@ -26,12 +26,13 @@ async fn storage_config() -> Config {
     let aws = aws_config::load_defaults(aws_config::BehaviorVersion::latest()).await;
     let store = S3ExternalStore::new(aws_sdk_s3::Client::new(&aws), "my-bucket");
 
-    let mut config = Config::from_env("my-app");
-    config.app_version = Some("0.1.0".to_owned());
-    config.conductor_key = std::env::var("DBOS_CONDUCTOR_KEY").ok();
-    config.enterprise = Some(dbos_enterprise::enterprise());
-    config.external_stores = store.into();
-    config
+    Config {
+        app_version: Some("0.1.0".to_owned()),
+        conductor_key: std::env::var("DBOS_CONDUCTOR_KEY").ok(),
+        enterprise: Some(dbos_enterprise::enterprise()),
+        external_stores: store.into(),
+        ..Config::from_env("my-app")
+    }
 }
 ```
 

@@ -57,16 +57,17 @@ A workflow normally stays on the application version that started it. With auto-
 
 ```rust
 fn auto_upgrade_config() -> Config {
-    let mut config = Config::from_env("my-app");
-    // A new version for every release.
-    config.app_version = Some(env!("CARGO_PKG_VERSION").to_owned());
-    config.conductor_key = std::env::var("DBOS_CONDUCTOR_KEY").ok();
-    config.enterprise = Some(dbos_enterprise::enterprise());
-    // Upgrade every workflow that doesn't opt out.
-    config.auto_upgrade = true;
-    // Leave PENDING workflows time to finish on the old version's executors.
-    config.auto_upgrade_grace_period = Duration::from_secs(30 * 60);
-    config
+    Config {
+        // A new version for every release.
+        app_version: Some(env!("CARGO_PKG_VERSION").to_owned()),
+        conductor_key: std::env::var("DBOS_CONDUCTOR_KEY").ok(),
+        enterprise: Some(dbos_enterprise::enterprise()),
+        // Upgrade every workflow that doesn't opt out.
+        auto_upgrade: true,
+        // Leave PENDING workflows time to finish on the old version's executors.
+        auto_upgrade_grace_period: Duration::from_secs(30 * 60),
+        ..Config::from_env("my-app")
+    }
 }
 ```
 

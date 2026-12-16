@@ -90,8 +90,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     tracing_subscriber::fmt::init();
 
     // Reads the system database URL from DBOS_SYSTEM_DATABASE_URL.
-    let mut config = Config::from_env("my-app");
-    config.app_version = Some("0.1.0".to_owned());
+    let config = Config {
+        app_version: Some("0.1.0".to_owned()),
+        ..Config::from_env("my-app")
+    };
     let dbos = DBOS::new(config);
 
     // Register every workflow before launch.
@@ -106,7 +108,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-An application version is REQUIRED: DBOS for Rust doesn't compute one, so set `config.app_version` (or `DBOS__APPVERSION`) or `launch` fails. When creating a new application, set it to `"0.1.0"` or `env!("CARGO_PKG_VERSION")`. When editing an existing application, leave its configured version alone: changing it is a deployment decision (see `references/advanced-application-versions.md`).
+An application version is REQUIRED: DBOS for Rust doesn't compute one, so set `Config::app_version` (or `DBOS__APPVERSION`) or `launch` fails. When creating a new application, set it to `"0.1.0"` or `env!("CARGO_PKG_VERSION")`. When editing an existing application, leave its configured version alone: changing it is a deployment decision (see `references/advanced-application-versions.md`).
 
 `Config::from_env(app_name)` reads the system database URL from `DBOS_SYSTEM_DATABASE_URL`; DBOS creates the database if it doesn't exist. See `references/lifecycle-config.md` for all configuration options.
 
@@ -122,9 +124,13 @@ DBOS applications run without Conductor. Add it when the user asks for it, or fo
 DBOS for Rust doesn't read those variables itself: pass them in the `Config`, and register the enterprise crate there:
 
 ```rust
-config.conductor_key = std::env::var("DBOS_CONDUCTOR_KEY").ok();
-config.conductor_url = std::env::var("DBOS_CONDUCTOR_URL").ok();
-config.enterprise = Some(dbos_enterprise::enterprise());
+let config = Config {
+    app_version: Some("0.1.0".to_owned()),
+    conductor_key: std::env::var("DBOS_CONDUCTOR_KEY").ok(),
+    conductor_url: std::env::var("DBOS_CONDUCTOR_URL").ok(),
+    enterprise: Some(dbos_enterprise::enterprise()),
+    ..Config::from_env("my-app")
+};
 ```
 
 ### Workflow and Step Structure

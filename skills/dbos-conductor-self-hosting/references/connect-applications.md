@@ -78,10 +78,12 @@ DBOSConfig config = DBOSConfig.defaults("my-app")
 Rust (0.7+) needs the `dbos-enterprise` crate at exactly the same version as `dbos`, registered in the `Config`:
 
 ```rust
-let mut config = dbos::Config::from_env("my-app");
-config.conductor_key = std::env::var("DBOS_CONDUCTOR_KEY").ok();
-config.conductor_url = std::env::var("DBOS_CONDUCTOR_URL").ok();
-config.enterprise = Some(dbos_enterprise::enterprise());
+let config = dbos::Config {
+    conductor_key: std::env::var("DBOS_CONDUCTOR_KEY").ok(),
+    conductor_url: std::env::var("DBOS_CONDUCTOR_URL").ok(),
+    enterprise: Some(dbos_enterprise::enterprise()),
+    ..dbos::Config::from_env("my-app")
+};
 ```
 
 Registering and creating the key:

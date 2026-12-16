@@ -82,13 +82,13 @@ For a self-hosted Conductor (a release newer than 0.22.0), set its WebSocket URL
 
 ```rust
 fn self_hosted(key: String, url: String) -> ClientConfig {
-    let mut config =
-        ClientConfig::conductor(key.clone(), "order-service", dbos_enterprise::enterprise());
-    config.connection = ClientConnection::Conductor(ClientConductor {
-        url: Some(url),
-        ..ClientConductor::new(key, dbos_enterprise::enterprise())
-    });
-    config
+    ClientConfig {
+        connection: ClientConnection::Conductor(ClientConductor {
+            url: Some(url),
+            ..ClientConductor::new(key.clone(), dbos_enterprise::enterprise())
+        }),
+        ..ClientConfig::conductor(key, "order-service", dbos_enterprise::enterprise())
+    }
 }
 ```
 

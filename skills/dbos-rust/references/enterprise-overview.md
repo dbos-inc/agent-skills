@@ -31,12 +31,13 @@ Adding the dependency isn't enough: register it in the `Config`.
 
 ```rust
 fn config_bad() -> Config {
-    let mut config = Config::from_env("my-app");
-    config.app_version = Some("0.1.0".to_owned());
-    config.conductor_key = std::env::var("DBOS_CONDUCTOR_KEY").ok();
-    // WRONG: no `enterprise`, so launch fails with Error::Config.
-    config.suspend_mode = true;
-    config
+    Config {
+        app_version: Some("0.1.0".to_owned()),
+        conductor_key: std::env::var("DBOS_CONDUCTOR_KEY").ok(),
+        // WRONG: no `enterprise`, so launch fails with Error::Config.
+        suspend_mode: true,
+        ..Config::from_env("my-app")
+    }
 }
 ```
 
@@ -44,14 +45,15 @@ fn config_bad() -> Config {
 
 ```rust
 fn production_config() -> Config {
-    let mut config = Config::from_env("my-app");
-    config.app_version = Some("0.1.0".to_owned());
-    config.conductor_key = std::env::var("DBOS_CONDUCTOR_KEY").ok();
-    // Set only for self-hosted Conductor.
-    config.conductor_url = std::env::var("DBOS_CONDUCTOR_URL").ok();
-    config.enterprise = Some(dbos_enterprise::enterprise());
-    config.suspend_mode = true;
-    config
+    Config {
+        app_version: Some("0.1.0".to_owned()),
+        conductor_key: std::env::var("DBOS_CONDUCTOR_KEY").ok(),
+        // Set only for self-hosted Conductor.
+        conductor_url: std::env::var("DBOS_CONDUCTOR_URL").ok(),
+        enterprise: Some(dbos_enterprise::enterprise()),
+        suspend_mode: true,
+        ..Config::from_env("my-app")
+    }
 }
 ```
 
@@ -59,12 +61,13 @@ fn production_config() -> Config {
 
 ```rust
 fn development_config() -> Config {
-    let mut config = Config::from_env("my-app");
-    config.app_version = Some("0.1.0".to_owned());
-    config.transact_enterprise_key = std::env::var("DBOS_TRANSACT_ENTERPRISE_KEY").ok();
-    config.enterprise = Some(dbos_enterprise::enterprise());
-    config.suspend_mode = true;
-    config
+    Config {
+        app_version: Some("0.1.0".to_owned()),
+        transact_enterprise_key: std::env::var("DBOS_TRANSACT_ENTERPRISE_KEY").ok(),
+        enterprise: Some(dbos_enterprise::enterprise()),
+        suspend_mode: true,
+        ..Config::from_env("my-app")
+    }
 }
 ```
 

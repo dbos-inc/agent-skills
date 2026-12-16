@@ -13,12 +13,13 @@ Turn on `suspend_mode` on every executor (it needs the `dbos-enterprise` crate a
 
 ```rust
 fn suspend_config() -> Config {
-    let mut config = Config::from_env("my-app");
-    config.app_version = Some("0.1.0".to_owned());
-    config.conductor_key = std::env::var("DBOS_CONDUCTOR_KEY").ok();
-    config.enterprise = Some(dbos_enterprise::enterprise());
-    config.suspend_mode = true;
-    config
+    Config {
+        app_version: Some("0.1.0".to_owned()),
+        conductor_key: std::env::var("DBOS_CONDUCTOR_KEY").ok(),
+        enterprise: Some(dbos_enterprise::enterprise()),
+        suspend_mode: true,
+        ..Config::from_env("my-app")
+    }
 }
 ```
 

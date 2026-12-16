@@ -7,7 +7,7 @@ tags: lifecycle, config, launch, shutdown, conductor, conductor_key, alerts, upg
 
 ## Configure and Launch DBOS Properly
 
-Create a `DBOS` instance from a `Config`, register every workflow, then call `launch`. An application version is required: DBOS for Rust doesn't compute one, so set `config.app_version` (or `DBOS__APPVERSION`) or `launch` fails. `Config::from_env(app_name)` reads the system database URL from `DBOS_SYSTEM_DATABASE_URL`. DBOS logs through `tracing`, so install a subscriber to see its logs.
+Create a `DBOS` instance from a `Config`, register every workflow, then call `launch`. An application version is required: DBOS for Rust doesn't compute one, so set `Config::app_version` (or `DBOS__APPVERSION`) or `launch` fails. `Config::from_env(app_name)` reads the system database URL from `DBOS_SYSTEM_DATABASE_URL`. DBOS logs through `tracing`, so install a subscriber to see its logs.
 
 **Incorrect (registering after launch, no version):**
 
@@ -40,8 +40,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     tracing_subscriber::fmt::init();
 
     // Reads the system database URL from DBOS_SYSTEM_DATABASE_URL.
-    let mut config = Config::from_env("my-app");
-    config.app_version = Some("0.1.0".to_owned());
+    let config = Config {
+        app_version: Some("0.1.0".to_owned()),
+        ..Config::from_env("my-app")
+    };
     let dbos = DBOS::new(config);
 
     // Register every workflow before launch.
@@ -79,14 +81,15 @@ Either way, add the `dbos-enterprise` crate at exactly the same version as `dbos
 
 ```rust
 fn conductor_config() -> Config {
-    let mut config = Config::from_env("my-app");
-    config.app_version = Some("0.1.0".to_owned());
-    config.conductor_key = std::env::var("DBOS_CONDUCTOR_KEY").ok();
-    config.conductor_url = std::env::var("DBOS_CONDUCTOR_URL").ok();
-    config.enterprise = Some(dbos_enterprise::enterprise());
-    // Never send workflow data to Conductor:
-    // config.conductor_metadata_only_mode = true;
-    config
+    Config {
+        app_version: Some("0.1.0".to_owned()),
+        conductor_key: std::env::var("DBOS_CONDUCTOR_KEY").ok(),
+        conductor_url: std::env::var("DBOS_CONDUCTOR_URL").ok(),
+        enterprise: Some(dbos_enterprise::enterprise()),
+        // Never send workflow data to Conductor:
+        // conductor_metadata_only_mode: true,
+        ..Config::from_env("my-app")
+    }
 }
 ```
 
