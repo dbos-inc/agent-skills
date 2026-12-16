@@ -60,6 +60,7 @@ fn register(dbos: &DBOS) -> dbos::Result<()> {
 - A workflow takes exactly one input; use a struct or tuple for several, `()` for none.
 - Do NOT mutate shared state in memory from workflows or steps.
 - A panic in a workflow does not crash the process: the workflow stays `PENDING`, like a crash, and is recovered on the next launch.
+- DBOS recovers an interrupted workflow at most 100 times, then sets it `MAX_RECOVERY_ATTEMPTS_EXCEEDED`; `resume` starts it again. To change the limit, register it with `register_workflow_with` and `WorkflowOptions { max_recovery_attempts: Some(10), ..WorkflowOptions::default() }`. `Some(0)` never recovers it, `None` is no limit. Restarts and auto-upgrades that interrupt the workflow count too, so don't set a low limit on a workflow that outlives deployments.
 - Outside a workflow, `dbos::step` and `dbos::sleep` run as plain calls; `set_event`, `recv` and `send` fail with `Error::NotInWorkflow`.
 - A workflow's future must be `Send + 'static`: don't hold an `Rc`, a `std::sync::MutexGuard`, a `RefCell` borrow or a reference to a local across an `.await` in a workflow body. Clone what the body needs, or use `tokio::sync::Mutex`.
 - A workflow's input must be `Serialize + Deserialize`, so it can't be a `WorkflowRef` or other handle: to start a child, capture the child's `WorkflowRef` in the parent's registered closure, as the correct example does.

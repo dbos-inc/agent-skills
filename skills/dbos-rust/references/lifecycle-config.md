@@ -122,7 +122,7 @@ Code changes:
 - The `WorkflowStatus` enum is now `WorkflowState`, and `WorkflowRecord` is now `WorkflowStatus`. Rename in that order. Both are at the crate root, and `WorkflowState` isn't `Copy`.
 - `handle.status().await?` returns the workflow's row: its state is `handle.status().await?.status`.
 - A client's database settings (`max_connections`, `schema`, ...) move from `ClientConfig` to `ClientDatabase`, in `ClientConfig::connection` (see [client-setup.md](client-setup.md)).
-- End a `Config` literal with `..Config::from_env(..)` or `..Config::new(..)`: it has new fields.
+- End a `Config` literal with `..Config::from_env(..)` or `..Config::new(..)`, and a `WorkflowOptions` literal with `..WorkflowOptions::default()`: both have new fields.
 - `launch` and `Client::connect` refuse a `max_connections` below the minimum (above).
 - A recovery that finds different steps from those recorded ends the workflow `ERROR`, instead of leaving it `PENDING` to be retried.
 
