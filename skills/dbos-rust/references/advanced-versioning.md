@@ -14,31 +14,34 @@ Give each release its own `app_version`, keep old executors running until their 
 ```rust
 // WRONG: every deploy reuses the version and replaces every executor at once,
 // so in-flight workflows replay on code that may have changed their steps.
-config.app_version = Some("1.0.0".to_owned());
+let config = Config {
+    app_version: Some("1.0.0".to_owned()),
+    ..Config::from_env("my-app")
+};
 ```
 
 **Correct (a per-release version, and a drain check):**
 
 ```rust
 fn release_config() -> Config {
-    let mut config = Config::from_env("my-app");
-    // A new version for every release; recovery only resumes workflows of the running version.
-    config.app_version = Some(env!("CARGO_PKG_VERSION").to_owned());
-    config
+    Config {
+        // A new version for every release; recovery only resumes workflows of the running version.
+        app_version: Some(env!("CARGO_PKG_VERSION").to_owned()),
+        ..Config::from_env("my-app")
+    }
 }
 
 async fn old_version_drained(dbos: &DBOS, old_version: &str) -> dbos::Result<bool> {
-    use dbos::sysdb::types::{WorkflowFilter, WorkflowStatus};
+    use dbos::{WorkflowFilter, WorkflowState};
     let filter = WorkflowFilter {
         app_versions: vec![old_version],
-        status: vec![
-            WorkflowStatus::Pending,
-            WorkflowStatus::Enqueued,
-            WorkflowStatus::Delayed,
-        ],
+        // Pending, enqueued, delayed and suspended.
+        status: WorkflowState::ACTIVE.to_vec(),
         limit: Some(1),
         ..WorkflowFilter::default()
     };
     Ok(dbos.list_workflows(&filter).await?.is_empty())
 }
 ```
+
+Instead of waiting for old workflows to finish, [auto-upgrade](advanced-patching.md#auto-upgrade) can move them to the latest version, if every change to their steps is patched.

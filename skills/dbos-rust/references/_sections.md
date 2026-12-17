@@ -6,7 +6,7 @@ This file defines the rule categories for DBOS Rust best practices. Rules are au
 
 ## 1. Lifecycle (lifecycle)
 **Impact:** CRITICAL
-**Description:** DBOS configuration, registration, launch and shutdown, the required application version, and choosing an async runtime with Cargo features. Foundation for all DBOS applications.
+**Description:** DBOS configuration, registration, launch and shutdown, the required application version, connecting to Conductor, upgrading DBOS, and choosing an async runtime with Cargo features. Foundation for all DBOS applications.
 
 ## 2. Workflow (workflow)
 **Impact:** CRITICAL
@@ -34,8 +34,12 @@ This file defines the rule categories for DBOS Rust best practices. Rules are au
 
 ## 8. Client (client)
 **Impact:** MEDIUM
-**Description:** The DBOS Client for interacting with DBOS from external applications.
+**Description:** The DBOS Client for interacting with DBOS from external applications, through the system database or Conductor.
 
 ## 9. Advanced (advanced)
 **Impact:** LOW
-**Description:** Application versions, patching, versioning, custom serialization, portable workflows across languages, and sharing a system database.
+**Description:** Application versions, patching and auto-upgrade, versioning, custom serialization, portable workflows across languages, and sharing a system database.
+
+## 10. Enterprise (enterprise)
+**Impact:** MEDIUM
+**Description:** DBOS Enterprise Extensions: the dbos-enterprise crate and keys, workflow retention, suspending workflows, and external storage.

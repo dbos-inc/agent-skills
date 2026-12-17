@@ -31,4 +31,4 @@ async fn handle_request(
 }
 ```
 
-`retrieve_workflow::<R, E>(id)` (free function in a workflow, `DBOS` method outside) returns a handle to an existing workflow. `handle.status()` returns its current status.
+`retrieve_workflow::<R, E>(id)` (free function in a workflow, `DBOS` method outside) returns a handle to an existing workflow. `handle.status()` returns its row, a `dbos::WorkflowStatus` whose `status` field is its current state; in a workflow body it is a step.

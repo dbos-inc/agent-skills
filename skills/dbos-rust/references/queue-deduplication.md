@@ -7,7 +7,7 @@ tags: queue, deduplication, idempotency, singleton
 
 ## Deduplicate Queued Workflows
 
-Set `deduplication_id` on the `QueueRequest`: while a workflow with that ID is enqueued or running on the queue, another enqueue with it fails with `dbos::sysdb::Error::QueueDeduplicated`. Set `duplication_policy: DuplicationPolicy::ReturnExisting` to get a handle to the holder instead (its input wins).
+Set `deduplication_id` on the `QueueRequest`: while a workflow with that ID is unfinished on the queue (delayed, enqueued, running or suspended), another enqueue with it fails with `dbos::sysdb::Error::QueueDeduplicated`. Set `duplication_policy: DuplicationPolicy::ReturnExisting` to get a handle to the holder instead (its input wins).
 
 **Incorrect (no deduplication):**
 

@@ -62,7 +62,7 @@ Routing:
 
 Certificates:
 - Applications verify the proxy's certificate against their default trust store. Use a certificate from a public certificate authority for a domain you control (for example with cert-manager)
-- With a private or self-signed certificate, make every application host trust it: `SSL_CERT_FILE` (Python, Go), `NODE_EXTRA_CA_CERTS` (TypeScript), or `-Djavax.net.ssl.trustStore` and `-Djavax.net.ssl.trustStorePassword` (Java)
+- With a private or self-signed certificate, make every application host trust it: `SSL_CERT_FILE` (Python, Go, Rust), `NODE_EXTRA_CA_CERTS` (TypeScript), or `-Djavax.net.ssl.trustStore` and `-Djavax.net.ssl.trustStorePassword` (Java)
 - An application that doesn't trust the certificate logs the failure and keeps retrying, but never connects
 
 Reference: [Self-Hosting Guide: Reverse Proxy and TLS](https://docs.dbos.dev/conductor/self-hosting/hosting-conductor#reverse-proxy-and-tls), [Kubernetes guide: Ingress](https://docs.dbos.dev/conductor/self-hosting/hosting-conductor-with-kubernetes#ingress)

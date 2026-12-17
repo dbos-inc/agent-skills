@@ -83,4 +83,20 @@ async fn rewind_example(dbos: &DBOS, workflow_id: &str) -> dbos::Result<()> {
 }
 ```
 
-`resume`, `fork` and `rewind` take the workflow's result and error types as type parameters. Rewind only a finished workflow (cancel a running one first); it keeps the ID, discards steps from the chosen step on, and re-enqueues it. `Children::Include` on the bulk forms reaches every descendant. Deleting a running workflow makes it fail at its next step: cancel first. Cancelling takes the workflow from the running execution without interrupting it: a step in progress runs to its end, its result isn't recorded, and it runs again if the workflow is resumed. Awaiting a cancelled workflow returns `Error::AwaitedWorkflowCancelled` inside a workflow, `Error::WorkflowCancelled` outside one.
+`resume`, `fork` and `rewind` take the workflow's result and error types as type parameters. Rewind only a finished workflow (cancel a running one first); it keeps the ID, discards steps from the chosen step on, and re-enqueues it. `Children::Include` on the bulk forms reaches every descendant. Deleting a running workflow stops it at its next DBOS call, and anything awaiting it gets `Error::WorkflowNotFound`: cancel it first. Cancelling takes the workflow from the running execution without interrupting it: a step in progress runs to its end, its result isn't recorded, and it runs again if the workflow is resumed. Awaiting a cancelled workflow returns `Error::AwaitedWorkflowCancelled` inside a workflow, `Error::WorkflowCancelled` outside one.
+
+`resume`, `rewind` and `fork` put a workflow back on the queue it was on, under that queue's limits, with its partition key. A workflow that never had a queue goes to DBOS's internal queue, which has no limits. Name another queue with `queue_name` in the options, and with `queue_partition_key` if that queue is partitioned. If a workflow's queue has been deleted, name another, or the workflow stays `ENQUEUED`:
+
+```rust
+async fn resume_on(dbos: &DBOS, workflow_id: &str) -> dbos::Result<()> {
+    let options = ResumeOptions {
+        queue_name: Some("repairs"),
+        ..ResumeOptions::default()
+    };
+    dbos.resume_with::<String, dbos::EngineOnly>(workflow_id, options)
+        .await?;
+    Ok(())
+}
+```
+
+`dbos.recover_workflows(&["executor-1"])` re-enqueues the workflows left `PENDING` by the named executors and returns their IDs. Name only executors that have stopped: a running executor's workflows would run twice. Don't call it from a workflow. It isn't needed with Conductor, which recovers a lost executor's workflows itself.

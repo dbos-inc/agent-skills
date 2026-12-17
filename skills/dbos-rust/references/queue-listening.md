@@ -7,7 +7,7 @@ tags: queue, listen, worker, config
 
 ## Control Which Queues a Worker Listens To
 
-By default a process dequeues from every queue its application owns. Set `config.listen_queues = Some(vec![..])` to limit it, or `Some(vec![])` for a process that enqueues but never runs queued work. DBOS's internal queue (resumed and forked workflows) is always dequeued.
+By default a process dequeues from every queue its application owns. Set `Config::listen_queues` to `Some(vec![..])` to limit it, or `Some(vec![])` for a process that enqueues but never runs queued work. DBOS's internal queue is always dequeued: it holds resumed, rewound and forked workflows that were never on a queue of their own.
 
 **Incorrect (one config for every machine):**
 
@@ -23,10 +23,11 @@ fn gpu_worker_config_bad() -> Config {
 
 ```rust
 fn gpu_worker_config() -> Config {
-    let mut config = Config::from_env("media-app");
-    config.app_version = Some("0.1.0".to_owned());
-    // Only dequeue from this queue. Some(vec![]) dequeues from none.
-    config.listen_queues = Some(vec!["gpu_queue".to_owned()]);
-    config
+    Config {
+        app_version: Some("0.1.0".to_owned()),
+        // Only dequeue from this queue. Some(vec![]) dequeues from none.
+        listen_queues: Some(vec!["gpu_queue".to_owned()]),
+        ..Config::from_env("media-app")
+    }
 }
 ```

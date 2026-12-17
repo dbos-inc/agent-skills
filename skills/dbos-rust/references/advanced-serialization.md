@@ -7,7 +7,7 @@ tags: advanced, serialization, serde, custom
 
 ## Customize Workflow Serialization
 
-By default payloads are `serde_json` text (`rust_serde`). Implement `CustomSerializer` (a name, `serialize`, `deserialize`) and set `config.serializer = Serializer::custom(...)` to encode them yourself. The format must be self-describing, its output can't contain NUL, the name must stay fixed, and it must stay configured while rows written with it exist.
+By default payloads are `serde_json` text (`rust_serde`). Implement `CustomSerializer` (a name, `serialize`, `deserialize`) and set `Config::serializer` to `Serializer::custom(...)` to encode them yourself. The format must be self-describing, its output can't contain NUL, the name must stay fixed, and it must stay configured while rows written with it exist.
 
 **Incorrect (bincode, which is not self-describing):**
 
@@ -52,8 +52,9 @@ impl CustomSerializer for EnvelopeJson {
 }
 
 fn configure() -> Config {
-    let mut config = Config::from_env("dbos-starter");
-    config.serializer = Serializer::custom(EnvelopeJson);
-    config
+    Config {
+        serializer: Serializer::custom(EnvelopeJson),
+        ..Config::from_env("dbos-starter")
+    }
 }
 ```
